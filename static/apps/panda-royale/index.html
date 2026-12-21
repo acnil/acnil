@@ -78,6 +78,8 @@
     padding: 8px 4px 0; font-size: 12px; color: #9aa78c;
   }
   .estado span:last-child { flex-shrink: 0; text-align: right; }
+  .estado .acum-num { font-size: 18px; font-weight: 800; color: #f4ecd8; }
+  .estado .acum-num.neg { color: #ff9d8f; }
 
   /* Selector de rondas */
   .rondas { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin-top: 12px; }
@@ -193,6 +195,14 @@
   .total-fila .sub { margin: 2px 0 0; font-size: 12px; color: #6e675a; }
   .total-fila .sub b { color: #26241d; }
   .total-num { margin: 0; font-size: 48px; line-height: 1; font-weight: 800; }
+  /* En la ronda, el acumulado manda: grande a la derecha y el total de
+     la ronda, algo menor, a la izquierda. */
+  .total-bloque { min-width: 0; }
+  .total-bloque.acumulado { margin-left: auto; text-align: right; }
+  .total-bloque .lab { white-space: nowrap; }
+  .total-num.ronda-num { font-size: 36px; color: #4a463a; }
+  .total-num.ronda-num.neg { color: #ab3325; }
+  .total-num.acumulado-num { font-size: 56px; }
   .nota-bambu { margin: 12px 0 0; padding: 0 4px; font-size: 12px; line-height: 1.6; color: #9aa78c; }
 
   /* Tabla completa */
@@ -521,6 +531,9 @@ function num(s){ return evaluar(s).valor; }
 function puntos(r) {
   var a=num(r.a), b=num(r.b), c=num(r.c), d=num(r.d),
       e=num(r.e), f=num(r.f), g=num(r.g), nRojos=num(r.rojos);
+  /* Un número suelto en los rojos es un solo dado: si no hay nº de
+     dados apuntado, se asume 1 y cuenta sin tocar nada más. */
+  if (nRojos===null && evaluar(r.d).terminos===1) nRojos = 1;
   return {
     a: a,
     b: b===null ? null : b*2,
@@ -596,6 +609,13 @@ function cargarGuardado() {
       limpia[k] = typeof r[k] === "string" ? limpiarExpresion(r[k]) : "";
     });
     limpia.rojos = typeof r.rojos === "string" ? r.rojos.replace(/[^0-9]/g,"").slice(0,2) : "";
+    /* Partidas guardadas antes de contar el dado suelto: si los rojos
+       llevan dados escritos y falta el nº, se cuenta de la suma (un
+       número suelto, un dado) para que la ronda ya puntúe al volver. */
+    if (limpia.rojos === "") {
+      var terminosRojos = evaluar(limpia.d).terminos;
+      if (terminosRojos >= 1) limpia.rojos = String(terminosRojos);
+    }
     limpia.jaspeado = r.jaspeado === true;
     limpia.confirmada = r.confirmada === true;
     return limpia;
@@ -622,7 +642,7 @@ var COLORES = [
     fondo:"#3f7fbf", borde:"#2c5f92", tinta:"#e6f1fc",
     dados:[{caras:6,cantidad:10},{caras:8,cantidad:9},{caras:12,cantidad:9}], ejemplo:"5+7+10" },
   { key:"d", letra:"D", nombre:"Rojos", regla:"Suma de rojos × nº de rojos",
-    detalle:"d6 y d8, y la mitad inferior resta: en el d6 el 1, el 2 y el 3 valen −1, −2 y −3 (del 4 al 6 suman), y en el d8 restan del 1 al 4 (del 5 al 8 suman). Por eso un 7 y un 3 se escriben 7−3. La hoja suma con signo, cuenta los dados de la propia suma y multiplica.",
+    detalle:"d6 y d8, y la mitad inferior resta: en el d6 el 1, el 2 y el 3 valen −1, −2 y −3 (del 4 al 6 suman), y en el d8 restan del 1 al 4 (del 5 al 8 suman). Por eso un 7 y un 3 se escriben 7−3. La hoja suma con signo, cuenta los dados de la propia suma —un número suelto es un solo dado— y multiplica.",
     fondo:"#d8493b", borde:"#ab3325", tinta:"#ffe9e5",
     dados:[{caras:6,cantidad:10},{caras:8,cantidad:9}], ejemplo:"7−3−4" },
   { key:"e", letra:"E", nombre:"Verdes", regla:"Suma de verdes",
@@ -734,12 +754,14 @@ function escribir(c, crudo) {
   var r = rondaActual();
   var valor = limpiarCampo(c, crudo);
   r[c] = valor;
-  /* En los rojos, si la suma lleva varios dados («7-3-4»), el nº de dados
-     se cuenta de la propia suma; con un número suelto no se toca, porque
-     puede venir ya sumado de cabeza. */
+  /* En los rojos, el nº de dados se cuenta de la propia suma: «7-3-4»
+     son tres dados y un número suelto («7») es un solo dado, así que
+     puntúa sin apuntar el nº aparte. Si la suma venía ya hecha de
+     cabeza con varios dados, el nº se puede corregir a mano después.
+     Al borrar la suma se borra también el nº contado. */
   if (c === "d") {
     var t = evaluar(valor).terminos;
-    if (t >= 2) r.rojos = String(t);
+    r.rojos = t >= 1 ? String(t) : "";
   }
   return valor;
 }
@@ -909,12 +931,15 @@ function htmlRonda() {
     }
     if (color.key === "d") {
       var nRojos = num(r.rojos);
+      if (nRojos===null && terminos===1) nRojos = 1;
       var cuenta;
       if (p.dPendiente) cuenta = '<span class="cuenta aviso">Falta el nº de dados para multiplicar</span>';
       else if (suma!==null && nRojos!==null)
         cuenta = '<span class="cuenta">'+fmt(suma)+' × '+nRojos+' = '+fmt(p.d||0) +
-          (terminos>=2 && nRojos===terminos ? " · dados contados de la suma" : "") + '</span>';
-      else cuenta = '<span class="cuenta">Si escribes 7−3−4, los cuento yo</span>';
+          (nRojos===terminos
+            ? (terminos===1 ? " · un dado" : " · dados contados de la suma")
+            : "") + '</span>';
+      else cuenta = '<span class="cuenta">Los cuento de la suma: un número suelto es un dado</span>';
       h += '<p class="rojos-nota">La mitad baja resta: en el d6 el 1-3, en el d8 el 1-4. ' +
         'Un 7 y un 3 se escriben <b>7−3</b>.</p>' +
         '<div class="rojos-fila"><label>× nº de dados rojos' +
@@ -934,9 +959,11 @@ function htmlRonda() {
       '<div class="ayuda-fila"><p>Escribe cada dado separado por <span class="mas">+</span> —4+8+3— y la hoja suma y multiplica.</p>' +
       '<p class="puntos-lab">Puntos</p></div>' +
       '<ul class="colores">'+filas+'</ul>' +
-      '<div class="total-fila"><div><p class="lab">Total ronda '+(i+1)+'</p>' +
-      '<p class="sub">Acumulado de la partida: <b>'+fmt(acumulado)+'</b></p></div>' +
-      '<p class="total-num display tnum'+(total!==null&&total<0?" neg":"")+'">'+(total===null?"—":fmt(total))+'</p></div>' +
+      '<div class="total-fila">' +
+      '<div class="total-bloque"><p class="lab">Total ronda '+(i+1)+'</p>' +
+      '<p class="total-num ronda-num display tnum'+(total!==null&&total<0?" neg":"")+'">'+(total===null?"—":fmt(total))+'</p></div>' +
+      '<div class="total-bloque acumulado"><p class="lab">Total acumulado</p>' +
+      '<p class="total-num acumulado-num display tnum'+(acumulado<0?" neg":"")+'">'+fmt(acumulado)+'</p></div></div>' +
     '</section>' +
     '<p class="nota-bambu">Puedes saltar a cualquier ronda con los números de arriba y corregirla cuando quieras: ' +
     'los totales se recalculan solos. ' +
@@ -1189,7 +1216,7 @@ function render() {
     '</div>' +
     '<div class="estado"><span>' +
       (jugadas===0 ? "Partida nueva · 10 rondas"
-                   : "Acumulado "+fmt(acumulado)+" · "+jugadas+" de 10 rondas con puntos") +
+                   : 'Acumulado <b class="acum-num display tnum'+(acumulado<0?" neg":"")+'">'+fmt(acumulado)+'</b> · '+jugadas+"/10 rondas") +
     '</span><span>' + (guardadoDisponible ? "Guardada en este móvil ✓" : "Sin guardado en este navegador") + '</span></div>' +
     (vista==="ronda" ? htmlRonda() : htmlHoja()) +
     '<div class="nueva">' + (confirmandoNueva
