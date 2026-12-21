@@ -78,6 +78,8 @@
     padding: 8px 4px 0; font-size: 12px; color: #9aa78c;
   }
   .estado span:last-child { flex-shrink: 0; text-align: right; }
+  .estado .acum-num { font-size: 18px; font-weight: 800; color: #f4ecd8; }
+  .estado .acum-num.neg { color: #ff9d8f; }
 
   /* Selector de rondas */
   .rondas { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin-top: 12px; }
@@ -193,6 +195,14 @@
   .total-fila .sub { margin: 2px 0 0; font-size: 12px; color: #6e675a; }
   .total-fila .sub b { color: #26241d; }
   .total-num { margin: 0; font-size: 48px; line-height: 1; font-weight: 800; }
+  /* En la ronda, el acumulado manda: grande a la derecha y el total de
+     la ronda, algo menor, a la izquierda. */
+  .total-bloque { min-width: 0; }
+  .total-bloque.acumulado { margin-left: auto; text-align: right; }
+  .total-bloque .lab { white-space: nowrap; }
+  .total-num.ronda-num { font-size: 36px; color: #4a463a; }
+  .total-num.ronda-num.neg { color: #ab3325; }
+  .total-num.acumulado-num { font-size: 56px; }
   .nota-bambu { margin: 12px 0 0; padding: 0 4px; font-size: 12px; line-height: 1.6; color: #9aa78c; }
 
   /* Tabla completa */
@@ -521,6 +531,9 @@ function num(s){ return evaluar(s).valor; }
 function puntos(r) {
   var a=num(r.a), b=num(r.b), c=num(r.c), d=num(r.d),
       e=num(r.e), f=num(r.f), g=num(r.g), nRojos=num(r.rojos);
+  /* Un número suelto en los rojos es un solo dado: si no hay nº de
+     dados apuntado, se asume 1 y cuenta sin tocar nada más. */
+  if (nRojos===null && evaluar(r.d).terminos===1) nRojos = 1;
   return {
     a: a,
     b: b===null ? null : b*2,
@@ -596,6 +609,13 @@ function cargarGuardado() {
       limpia[k] = typeof r[k] === "string" ? limpiarExpresion(r[k]) : "";
     });
     limpia.rojos = typeof r.rojos === "string" ? r.rojos.replace(/[^0-9]/g,"").slice(0,2) : "";
+    /* Partidas guardadas antes de contar el dado suelto: si los rojos
+       llevan dados escritos y falta el nº, se cuenta de la suma (un
+       número suelto, un dado) para que la ronda ya puntúe al volver. */
+    if (limpia.rojos === "") {
+      var terminosRojos = evaluar(limpia.d).terminos;
+      if (terminosRojos >= 1) limpia.rojos = String(terminosRojos);
+    }
     limpia.jaspeado = r.jaspeado === true;
     limpia.confirmada = r.confirmada === true;
     return limpia;
@@ -622,7 +642,7 @@ var COLORES = [
     fondo:"#3f7fbf", borde:"#2c5f92", tinta:"#e6f1fc",
     dados:[{caras:6,cantidad:10},{caras:8,cantidad:9},{caras:12,cantidad:9}], ejemplo:"5+7+10" },
   { key:"d", letra:"D", nombre:"Rojos", regla:"Suma de rojos × nº de rojos",
-    detalle:"d6 y d8, y la mitad inferior resta: en el d6 el 1, el 2 y el 3 valen −1, −2 y −3 (del 4 al 6 suman), y en el d8 restan del 1 al 4 (del 5 al 8 suman). Por eso un 7 y un 3 se escriben 7−3. La hoja suma con signo, cuenta los dados de la propia suma y multiplica.",
+    detalle:"d6 y d8, y la mitad inferior resta: en el d6 el 1, el 2 y el 3 valen −1, −2 y −3 (del 4 al 6 suman), y en el d8 restan del 1 al 4 (del 5 al 8 suman). Por eso un 7 y un 3 se escriben 7−3. La hoja suma con signo, cuenta los dados de la propia suma —un número suelto es un solo dado— y multiplica.",
     fondo:"#d8493b", borde:"#ab3325", tinta:"#ffe9e5",
     dados:[{caras:6,cantidad:10},{caras:8,cantidad:9}], ejemplo:"7−3−4" },
   { key:"e", letra:"E", nombre:"Verdes", regla:"Suma de verdes",
@@ -707,6 +727,8 @@ var vista = guardado ? guardado.vista : "ronda";   /* "ronda" | "hoja" */
 var verReglas = false;
 var confirmandoNueva = false;
 var campo = null;             /* campo abierto en el teclado de dados */
+var cursorCampo = null;       /* posición del cursor en ese campo; null = al final */
+var cursorFinCampo = null;    /* fin de la selección, si hay un trozo marcado */
 var llevarCampoALaVista = false;
 var exportando = false;
 var exportEstado = "";     /* aviso bajo el botón, solo si algo falla */
@@ -724,24 +746,113 @@ var elModal = document.getElementById("modal");
 function rondaActual(){ return hoja.rondas[hoja.rondaActual]; }
 function irArriba(){ elScroll.scrollTop = 0; }
 
+function limpiarCampo(c, crudo) {
+  return c === "rojos" ? String(crudo).replace(/[^0-9]/g,"").slice(0,2)
+                       : limpiarExpresion(crudo);
+}
 function escribir(c, crudo) {
   var r = rondaActual();
-  if (c === "rojos") { r.rojos = String(crudo).replace(/[^0-9]/g,"").slice(0,2); return; }
-  var valor = limpiarExpresion(crudo);
+  var valor = limpiarCampo(c, crudo);
   r[c] = valor;
-  /* En los rojos, si la suma lleva varios dados («7-3-4»), el nº de dados
-     se cuenta de la propia suma; con un número suelto no se toca, porque
-     puede venir ya sumado de cabeza. */
+  /* En los rojos, el nº de dados se cuenta de la propia suma: «7-3-4»
+     son tres dados y un número suelto («7») es un solo dado, así que
+     puntúa sin apuntar el nº aparte. Si la suma venía ya hecha de
+     cabeza con varios dados, el nº se puede corregir a mano después.
+     Al borrar la suma se borra también el nº contado. */
   if (c === "d") {
     var t = evaluar(valor).terminos;
-    if (t >= 2) r.rojos = String(t);
+    r.rojos = t >= 1 ? String(t) : "";
+  }
+  return valor;
+}
+/* Escribir y borrar actúan donde está el cursor, no siempre al final:
+   si tocas en mitad de «4+8+3» para corregir un dado, la tecla entra
+   ahí y el cursor se queda tras ella. La limpieza puede acortar lo
+   escrito (un «++» se queda en «+»), así que la nueva posición se
+   calcula sobre el trozo ya limpio de delante del cursor. */
+function editarCampo(t) {
+  if (!campo) return;
+  var actual = rondaActual()[campo];
+  var pos = cursorCampo === null ? actual.length
+          : Math.max(0, Math.min(cursorCampo, actual.length));
+  var fin = cursorFinCampo === null ? pos
+          : Math.max(pos, Math.min(cursorFinCampo, actual.length));
+  cursorFinCampo = null;
+  if (t === "limpiar") {
+    escribir(campo, "");
+    cursorCampo = 0;
+    return;
+  }
+  var delante, detras;
+  if (fin > pos) {
+    /* Hay un trozo marcado: la tecla lo sustituye, borrar lo quita */
+    delante = actual.slice(0, pos) + (t === "borrar" || t === "borrar-adelante" ? "" : t);
+    detras = actual.slice(fin);
+  } else if (t === "borrar") {
+    if (pos === 0) { cursorCampo = 0; return; }
+    delante = actual.slice(0, pos-1);
+    detras = actual.slice(pos);
+  } else if (t === "borrar-adelante") {
+    if (pos >= actual.length) { cursorCampo = pos; return; }
+    delante = actual.slice(0, pos);
+    detras = actual.slice(pos+1);
+  } else {
+    delante = actual.slice(0, pos) + t;
+    detras = actual.slice(pos);
+  }
+  var nuevo = escribir(campo, delante + detras);
+  cursorCampo = Math.min(limpiarCampo(campo, delante).length, nuevo.length);
+}
+/* Antes de repintar por otra vía (el tick de jaspeado, una tecla del
+   teclado de dados), recoge dónde dejó el usuario el cursor tocando o
+   con las flechas, para que el repintado no lo mueva. */
+function recogerCursor() {
+  var activo = document.activeElement;
+  if (campo && activo && activo.getAttribute &&
+      activo.getAttribute("data-campo") === campo &&
+      typeof activo.selectionStart === "number") {
+    cursorCampo = activo.selectionStart;
+    cursorFinCampo = activo.selectionEnd;
   }
 }
-function abrirCampo(c) {
+function abrirCampo(c, pos, fin) {
   if (campo === c) return;
   campo = c;
+  cursorCampo = typeof pos === "number" ? pos : null;
+  cursorFinCampo = typeof fin === "number" ? fin : null;
   llevarCampoALaVista = !!c;
   render();
+}
+/* Qué carácter cae bajo el dedo. Hace falta calcularlo: al abrir un
+   campo la hoja se repinta, el input tocado desaparece y con él la
+   posición donde el navegador había puesto el cursor. Se mide el texto
+   con la misma tipografía del campo y se busca el hueco más cercano. */
+var lienzoMedida = null;
+function indiceDesdeToque(el, clientX) {
+  var valor = el.value;
+  if (!valor) return 0;
+  var estilo = window.getComputedStyle(el);
+  var rect = el.getBoundingClientRect();
+  var bordeIzq = parseFloat(estilo.borderLeftWidth) || 0;
+  var bordeDer = parseFloat(estilo.borderRightWidth) || 0;
+  var padIzq = parseFloat(estilo.paddingLeft) || 0;
+  var padDer = parseFloat(estilo.paddingRight) || 0;
+  if (!lienzoMedida) lienzoMedida = document.createElement("canvas");
+  var ctx = lienzoMedida.getContext("2d");
+  ctx.font = estilo.fontWeight + " " + estilo.fontSize + " " + estilo.fontFamily;
+  try { ctx.letterSpacing = estilo.letterSpacing; } catch (e) {}
+  var ancho = function(s){ return ctx.measureText(s).width; };
+  var x = clientX - rect.left - bordeIzq - padIzq + el.scrollLeft;
+  if (estilo.textAlign === "center") {
+    var hueco = rect.width - bordeIzq - bordeDer - padIzq - padDer;
+    x -= Math.max(0, (hueco - ancho(valor)) / 2);
+  }
+  var mejor = 0, distancia = Infinity;
+  for (var i = 0; i <= valor.length; i++) {
+    var d = Math.abs(ancho(valor.slice(0, i)) - x);
+    if (d < distancia) { distancia = d; mejor = i; }
+  }
+  return mejor;
 }
 function siguienteCampo() {
   if (!campo) return;
@@ -749,6 +860,8 @@ function siguienteCampo() {
   var destino = ORDEN_CAMPOS[pos+1] || null;
   if (destino === "rojos" && rondaActual().rojos !== "") destino = "e";
   campo = destino;
+  cursorCampo = null;
+  cursorFinCampo = null;
   llevarCampoALaVista = !!destino;
   render();
 }
@@ -818,12 +931,15 @@ function htmlRonda() {
     }
     if (color.key === "d") {
       var nRojos = num(r.rojos);
+      if (nRojos===null && terminos===1) nRojos = 1;
       var cuenta;
       if (p.dPendiente) cuenta = '<span class="cuenta aviso">Falta el nº de dados para multiplicar</span>';
       else if (suma!==null && nRojos!==null)
         cuenta = '<span class="cuenta">'+fmt(suma)+' × '+nRojos+' = '+fmt(p.d||0) +
-          (terminos>=2 && nRojos===terminos ? " · dados contados de la suma" : "") + '</span>';
-      else cuenta = '<span class="cuenta">Si escribes 7−3−4, los cuento yo</span>';
+          (nRojos===terminos
+            ? (terminos===1 ? " · un dado" : " · dados contados de la suma")
+            : "") + '</span>';
+      else cuenta = '<span class="cuenta">Los cuento de la suma: un número suelto es un dado</span>';
       h += '<p class="rojos-nota">La mitad baja resta: en el d6 el 1-3, en el d8 el 1-4. ' +
         'Un 7 y un 3 se escriben <b>7−3</b>.</p>' +
         '<div class="rojos-fila"><label>× nº de dados rojos' +
@@ -843,9 +959,11 @@ function htmlRonda() {
       '<div class="ayuda-fila"><p>Escribe cada dado separado por <span class="mas">+</span> —4+8+3— y la hoja suma y multiplica.</p>' +
       '<p class="puntos-lab">Puntos</p></div>' +
       '<ul class="colores">'+filas+'</ul>' +
-      '<div class="total-fila"><div><p class="lab">Total ronda '+(i+1)+'</p>' +
-      '<p class="sub">Acumulado de la partida: <b>'+fmt(acumulado)+'</b></p></div>' +
-      '<p class="total-num display tnum'+(total!==null&&total<0?" neg":"")+'">'+(total===null?"—":fmt(total))+'</p></div>' +
+      '<div class="total-fila">' +
+      '<div class="total-bloque"><p class="lab">Total ronda '+(i+1)+'</p>' +
+      '<p class="total-num ronda-num display tnum'+(total!==null&&total<0?" neg":"")+'">'+(total===null?"—":fmt(total))+'</p></div>' +
+      '<div class="total-bloque acumulado"><p class="lab">Total acumulado</p>' +
+      '<p class="total-num acumulado-num display tnum'+(acumulado<0?" neg":"")+'">'+fmt(acumulado)+'</p></div></div>' +
     '</section>' +
     '<p class="nota-bambu">Puedes saltar a cualquier ronda con los números de arriba y corregirla cuando quieras: ' +
     'los totales se recalculan solos. ' +
@@ -933,7 +1051,7 @@ function htmlTeclado() {
     '<button type="button" class="teclado-cerrar display" data-accion="cerrar-teclado" aria-label="Cerrar el teclado">✕</button></div>' +
     '<div class="teclas">' +
       digito("1")+digito("2")+digito("3")+
-      tecla("⌫","borrar","suave","Borrar el último carácter")+
+      tecla("⌫","borrar","suave","Borrar el carácter anterior al cursor")+
       digito("4")+digito("5")+digito("6")+
       tecla("+","+","op","Más, otro dado",esConteo)+
       digito("7")+digito("8")+digito("9")+
@@ -1098,7 +1216,7 @@ function render() {
     '</div>' +
     '<div class="estado"><span>' +
       (jugadas===0 ? "Partida nueva · 10 rondas"
-                   : "Acumulado "+fmt(acumulado)+" · "+jugadas+" de 10 rondas con puntos") +
+                   : 'Acumulado <b class="acum-num display tnum'+(acumulado<0?" neg":"")+'">'+fmt(acumulado)+'</b> · '+jugadas+"/10 rondas") +
     '</span><span>' + (guardadoDisponible ? "Guardada en este móvil ✓" : "Sin guardado en este navegador") + '</span></div>' +
     (vista==="ronda" ? htmlRonda() : htmlHoja()) +
     '<div class="nueva">' + (confirmandoNueva
@@ -1137,11 +1255,19 @@ function render() {
 
   /* El campo activo conserva el foco y, al abrirse o al pasar al
      siguiente, se trae al tercio superior de la zona de scroll: se ven su
-     nombre, lo escrito y lo que va debajo. */
+     nombre, lo escrito y lo que va debajo. El cursor hay que recolocarlo
+     a mano tras enfocar: el input es nuevo en cada repintado y el
+     navegador lo dibuja al principio, aunque se escriba al final. */
   if (campo && vista==="ronda") {
     var el = elContenido.querySelector('[data-campo="'+campo+'"]');
     if (el) {
       el.focus({ preventScroll:true });
+      var posCursor = cursorCampo === null ? el.value.length
+                    : Math.max(0, Math.min(cursorCampo, el.value.length));
+      var finCursor = cursorFinCampo === null ? posCursor
+                    : Math.max(posCursor, Math.min(cursorFinCampo, el.value.length));
+      try { el.setSelectionRange(posCursor, finCursor); } catch (e) {}
+      if (posCursor >= el.value.length) el.scrollLeft = el.scrollWidth;
       if (llevarCampoALaVista) {
         llevarCampoALaVista = false;
         var destino = elScroll.scrollTop +
@@ -1889,19 +2015,46 @@ document.addEventListener("click", function(e){
 
   var teclaEl = e.target.closest("[data-tecla]");
   if (teclaEl && campo) {
-    var t = teclaEl.getAttribute("data-tecla");
-    var actual = rondaActual()[campo];
-    if (t==="borrar") escribir(campo, actual.slice(0,-1));
-    else if (t==="limpiar") escribir(campo, "");
-    else escribir(campo, actual + t);
+    recogerCursor();
+    editarCampo(teclaEl.getAttribute("data-tecla"));
     render();
     return;
   }
 
   var el = e.target.closest("[data-accion]");
   if (!el) {
+    /* Tocar un campo coloca el cursor donde cae el dedo, también en el
+       primer toque que abre el teclado de dados, y también en mitad de
+       la expresión para corregir un dado sin reescribirla entera. */
+    if (e.target.id === "nombre" && campo) {
+      var marcado = e.target.selectionStart !== e.target.selectionEnd;
+      var posNombre = marcado ? e.target.selectionStart
+                              : indiceDesdeToque(e.target, e.clientX);
+      var finNombre = marcado ? e.target.selectionEnd : posNombre;
+      campo = null; cursorCampo = null; cursorFinCampo = null; render();
+      var n = document.getElementById("nombre");
+      if (n) { n.focus();
+        try { n.setSelectionRange(posNombre, finNombre); } catch (err) {} }
+      return;
+    }
     var campoEl = e.target.closest("[data-campo]");
-    if (campoEl) abrirCampo(campoEl.getAttribute("data-campo"));
+    if (campoEl) {
+      var c = campoEl.getAttribute("data-campo");
+      if (campoEl.selectionStart !== campoEl.selectionEnd) {
+        /* Arrastraste o doble toque: el trozo marcado se queda marcado */
+        if (campo === c) {
+          cursorCampo = campoEl.selectionStart;
+          cursorFinCampo = campoEl.selectionEnd;
+        } else abrirCampo(c, campoEl.selectionStart, campoEl.selectionEnd);
+      } else {
+        var pos = indiceDesdeToque(campoEl, e.clientX);
+        if (campo === c) {
+          cursorCampo = pos;
+          cursorFinCampo = pos;
+          try { campoEl.setSelectionRange(pos, pos); } catch (err) {}
+        } else abrirCampo(c, pos);
+      }
+    }
     return;
   }
   var accion = el.getAttribute("data-accion");
@@ -1923,7 +2076,7 @@ document.addEventListener("click", function(e){
   else if (accion==="confirmar") confirmar();
   else if (accion==="siguiente") siguienteCampo();
   else if (accion==="cerrar-teclado") { campo=null; render(); }
-  else if (accion==="jaspeado") { var r=rondaActual(); r.jaspeado=!r.jaspeado; render(); }
+  else if (accion==="jaspeado") { recogerCursor(); var r=rondaActual(); r.jaspeado=!r.jaspeado; render(); }
   else if (accion==="nueva") { confirmandoNueva=true; render(); }
   else if (accion==="nueva-no") { confirmandoNueva=false; render(); }
   else if (accion==="nueva-si") {
@@ -1937,15 +2090,54 @@ document.addEventListener("click", function(e){
 });
 
 /* Sin robarle el foco al campo al pulsar las teclas */
+var toqueEn = null;   /* último campo tocado con el dedo y cuándo */
 document.addEventListener("pointerdown", function(e){
   if (e.target.closest("#dock") && !e.target.closest("[data-accion=exportar]")) e.preventDefault();
+  var tocado = e.target.closest("[data-campo]");
+  if (tocado) toqueEn = { que: tocado.getAttribute("data-campo"), t: Date.now() };
+  else if (e.target.id === "nombre") toqueEn = { que: "nombre", t: Date.now() };
 });
+function esToque(que) {
+  return toqueEn && toqueEn.que === que && Date.now() - toqueEn.t < 1000;
+}
 
 document.addEventListener("focusin", function(e){
-  if (e.target.id === "nombre") { if (campo) { campo=null; render();
-      var n=document.getElementById("nombre"); if (n) n.focus(); } return; }
+  if (e.target.id === "nombre") { if (campo) {
+      /* Si viene de un toque, espera al click: ahí se sabe en qué punto
+         del nombre cayó el dedo. Si no llega (toque mantenido), cierra
+         el teclado de dados igualmente y deja el cursor al final. */
+      if (esToque("nombre")) {
+        var objetivoNombre = e.target;
+        setTimeout(function(){
+          if (campo && document.activeElement === objetivoNombre) {
+            campo=null; cursorCampo=null; render();
+            var n=document.getElementById("nombre");
+            if (n) { n.focus();
+              try { n.setSelectionRange(n.value.length, n.value.length); } catch (err) {} }
+          }
+        }, 600);
+        return;
+      }
+      /* Cerrar el teclado de dados repinta y el input del nombre es otro:
+         sin recolocar el cursor, quedaría al principio aunque tocaras
+         al final de tu nombre. */
+      var ini = e.target.selectionStart, fin = e.target.selectionEnd;
+      campo=null; cursorCampo=null; render();
+      var n=document.getElementById("nombre");
+      if (n) { n.focus();
+        try { n.setSelectionRange(ini || n.value.length, fin || n.value.length); } catch (err) {} }
+    } return; }
   var c = e.target.getAttribute && e.target.getAttribute("data-campo");
-  if (c && c !== campo) abrirCampo(c);
+  if (c && c !== campo) {
+    /* Con el dedo, abrir espera al click para colocar el cursor donde
+       tocaste; con el tabulador se abre ya, con el cursor al final. */
+    if (esToque(c)) {
+      var objetivo = e.target;
+      setTimeout(function(){
+        if (campo !== c && document.activeElement === objetivo) abrirCampo(c);
+      }, 600);
+    } else abrirCampo(c);
+  }
 });
 
 document.addEventListener("input", function(e){
@@ -1971,9 +2163,17 @@ document.addEventListener("keydown", function(e){
   if (e.key==="Enter") { e.preventDefault(); siguienteCampo(); }
   else if (e.key==="Escape") { campo=null; render(); }
   else if (e.key==="Backspace" || e.key==="Delete") {
-    e.preventDefault(); escribir(c, rondaActual()[c].slice(0,-1)); render();
+    e.preventDefault();
+    cursorCampo = typeof e.target.selectionStart === "number" ? e.target.selectionStart : null;
+    cursorFinCampo = typeof e.target.selectionEnd === "number" ? e.target.selectionEnd : null;
+    editarCampo(e.key==="Delete" ? "borrar-adelante" : "borrar");
+    render();
   } else if (/^[0-9+\-]$/.test(e.key)) {
-    e.preventDefault(); escribir(c, rondaActual()[c] + e.key); render();
+    e.preventDefault();
+    cursorCampo = typeof e.target.selectionStart === "number" ? e.target.selectionStart : null;
+    cursorFinCampo = typeof e.target.selectionEnd === "number" ? e.target.selectionEnd : null;
+    editarCampo(e.key);
+    render();
   }
 });
 
