@@ -8,6 +8,9 @@ main:
   - name: Juegatrón
     pageRef: /juegatron
     weight: 30
+  - name: Apps
+    pageRef: /apps
+    weight: 35
   - name: Sobre Nosotros
     pageRef: /about
     weight: 40
