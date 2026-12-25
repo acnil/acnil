@@ -650,9 +650,13 @@ function hojaNueva(nombre) {
 
 /* Expresiones: cada campo acepta los dados uno a uno. «4+8+3» da 15 y en
    los rojos «7-3-4» da 0, porque la mitad inferior de sus caras resta.
+   Solo los rojos pueden restar: en los demás colores un «−» que entre
+   por cualquier vía (teclado del sistema, pegado, partida guardada) se
+   trata como «+», para que ningún dado reste fuera de los rojos.
    Un operador a medio escribir («4+») vale lo escrito hasta ahí. */
-function limpiarExpresion(valor) {
+function limpiarExpresion(valor, permitirNegativo) {
   var s = String(valor).replace(/−/g,"-").replace(/[^0-9+\-]/g,"");
+  if (!permitirNegativo) s = s.replace(/-/g,"+");
   s = s.replace(/[+\-]{2,}/g, function(m){ return m.charAt(m.length-1); });
   if (s.charAt(0) === "+") s = s.slice(1);
   return s.slice(0,48);
@@ -744,7 +748,7 @@ function cargarGuardado() {
     r = (r && typeof r === "object") ? r : {};
     var limpia = rondaVacia();
     ["a","b","c","d","e","f","g"].forEach(function(k){
-      limpia[k] = typeof r[k] === "string" ? limpiarExpresion(r[k]) : "";
+      limpia[k] = typeof r[k] === "string" ? limpiarExpresion(r[k], k === "d") : "";
     });
     limpia.rojos = typeof r.rojos === "string" ? r.rojos.replace(/[^0-9]/g,"").slice(0,2) : "";
     /* Partidas guardadas antes de contar el dado suelto: si los rojos
@@ -996,7 +1000,7 @@ function irArriba(){ elScroll.scrollTop = 0; }
 
 function limpiarCampo(c, crudo) {
   return c === "rojos" ? String(crudo).replace(/[^0-9]/g,"").slice(0,2)
-                       : limpiarExpresion(crudo);
+                       : limpiarExpresion(crudo, c === "d");
 }
 function escribir(c, crudo) {
   var r = rondaActual();
@@ -1020,6 +1024,8 @@ function escribir(c, crudo) {
    calcula sobre el trozo ya limpio de delante del cursor. */
 function editarCampo(t) {
   if (!campo) return;
+  /* Solo los rojos restan: fuera de ellos, la tecla «−» no inserta nada */
+  if (t === "-" && campo !== "d") return;
   var actual = rondaActual()[campo];
   var pos = cursorCampo === null ? actual.length
           : Math.max(0, Math.min(cursorCampo, actual.length));
@@ -1414,7 +1420,7 @@ function htmlTeclado() {
       digito("4")+digito("5")+digito("6")+
       tecla("+","+","op","Más, otro dado",esConteo)+
       digito("7")+digito("8")+digito("9")+
-      tecla("−","-","op","Menos, dado que resta",esConteo)+
+      tecla("−","-","op",campo==="d" ? "Menos, dado que resta" : "Menos, solo en los rojos",campo!=="d")+
       tecla("C","limpiar","suave c","Vaciar el campo")+
       digito("0")+
       '<button type="button" class="siguiente display" data-accion="siguiente">' +
