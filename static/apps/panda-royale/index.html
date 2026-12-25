@@ -134,6 +134,33 @@
   }
   .nombre input::placeholder { color: #b3a37e; font-size: 16px; }
   .nombre input:focus { border-bottom-color: #2e5a3c; }
+  /* En la hoja completa, el nombre vacío queda pendiente: pulsa en
+     ámbar para que se vea que falta ponerlo antes de exportar, y el
+     resaltado desaparece en cuanto se escribe algo. */
+  .nombre.pendiente span { color: #8a5a00; }
+  .nombre.pendiente input {
+    border-bottom-color: #d97706; border-radius: 8px 8px 0 0;
+    background: rgba(242,194,48,.2);
+    animation: nombre-pendiente 1.6s ease-in-out infinite;
+  }
+  .nombre.pendiente input::placeholder { color: #9a6206; font-weight: 700; }
+  .nombre.pendiente input:focus { border-bottom-color: #d97706; }
+  @keyframes nombre-pendiente {
+    0%, 100% {
+      background: rgba(242,194,48,.14);
+      box-shadow: 0 0 0 2px rgba(217,119,6,.45), 0 0 0 5px rgba(242,194,48,.14);
+    }
+    50% {
+      background: rgba(242,194,48,.34);
+      box-shadow: 0 0 0 3px rgba(217,119,6,.9), 0 0 14px 6px rgba(242,194,48,.45);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nombre.pendiente input {
+      animation: none;
+      box-shadow: 0 0 0 3px rgba(217,119,6,.85), 0 0 0 6px rgba(242,194,48,.3);
+    }
+  }
   .ayuda-fila { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-top: 10px; }
   .ayuda-fila p { margin: 0; font-size: 12px; color: #6e675a; }
   .ayuda-fila .mas { font-weight: 700; color: #26241d; }
@@ -396,66 +423,56 @@
   .mini-mas { margin-left: 3px; font-size: 12px; font-weight: 800; color: #e8ecdc; }
   .mini-x2 { margin-left: 3px; font-size: 10px; font-weight: 800; color: #a9ccec; }
 
-  /* Al confirmar, la barra se expande a este resumen en la misma zona
-     inferior: dados y puntos por color, total de la ronda y de la
-     partida, y Editar para volver a la entrada tal como estaba. */
-  .resumen-ronda { background: #20261d; border-top: 1px solid rgba(242,194,48,.4); }
-  .resumen-ronda .dock-wrap { padding-top: 10px; padding-bottom: 10px; }
+  /* Vista unificada tras confirmar: una sola hoja de papel con la guía
+     arriba y el resumen debajo, en el scroll normal. Nada de popup ni
+     de dock que tape la guía: abajo solo queda la barra de botones. */
+  .vista-unificada { margin-top: 2px; padding: 16px 16px 18px; }
+  .resumen-unificado { margin-top: 16px; border-top: 2px solid rgba(38,36,29,.7); padding-top: 14px; }
+  .vista-unificada > .resumen-unificado:first-child { margin-top: 0; border-top: 0; padding-top: 0; }
   .resumen-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .resumen-cab h2 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.01em; color: #f4ecd8; }
-  .resumen-cab h2 .ok { color: #a8d08d; }
+  .resumen-cab h2 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
+  .resumen-cab h2 .ok { color: #2e5a3c; }
   .resumen-amarillos {
     display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
-    border: 1px solid rgba(242,194,48,.45); background: rgba(242,194,48,.13);
-    border-radius: 999px; padding: 4px 11px 4px 7px; font-size: 13px; color: #f2e2ac;
+    border: 1.5px solid #c99a12; background: rgba(242,194,48,.18);
+    border-radius: 999px; padding: 4px 11px 4px 7px; font-size: 13px; color: #6e5a00;
   }
-  .resumen-amarillos b { font-size: 16px; font-weight: 800; color: #f2c230; }
-  .resumen-amarillos b.neg { color: #ff9d8f; }
+  .resumen-amarillos b { font-size: 16px; font-weight: 800; color: #8a6508; }
+  .resumen-amarillos b.neg { color: #ab3325; }
   ul.resumen-colores { list-style: none; margin: 6px 0 0; padding: 0; }
   .resumen-colores li {
-    display: flex; align-items: center; gap: 10px; padding: 3.5px 0;
-    border-bottom: 1px solid rgba(201,210,186,.13); color: #e8ecdc;
+    display: flex; align-items: center; gap: 10px; padding: 6px 0;
+    border-bottom: 1px solid #d8cdb2;
   }
   .resumen-colores li:last-child { border-bottom: 0; }
-  .resumen-colores li.vacio { opacity: .42; }
+  .resumen-colores li.vacio { opacity: .45; }
   .resumen-dados { flex: 0 0 60px; display: flex; align-items: center; }
   .resumen-info { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; }
   .resumen-nombre { flex: 0 0 102px; font-size: 13px; font-weight: 700; white-space: nowrap; }
   .resumen-valores {
     flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    font-size: 14px; font-weight: 600; color: #c9d2ba;
+    font-size: 14px; font-weight: 600; color: #6e675a;
   }
-  .resumen-pts { flex: 0 0 46px; text-align: right; font-size: 18px; font-weight: 800; color: #f4ecd8; }
-  .resumen-pts.neg { color: #ff9d8f; }
+  .resumen-pts { flex: 0 0 46px; text-align: right; font-size: 18px; font-weight: 800; }
+  .resumen-pts.neg { color: #ab3325; }
   @media (max-width: 380px) {
     .resumen-nombre { flex-basis: 92px; font-size: 12.5px; }
     .resumen-valores { font-size: 13px; }
     .resumen-dados { flex-basis: 54px; }
   }
-  .resumen-totales { display: flex; gap: 8px; margin-top: 9px; }
+  .resumen-totales { display: flex; gap: 8px; margin-top: 12px; }
   .resumen-totales > div {
     flex: 1; min-width: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
-    border: 1px solid rgba(201,210,186,.25); border-radius: 12px; padding: 7px 12px;
-    background: rgba(244,236,216,.06);
+    border: 1.5px solid #b9ad8f; border-radius: 12px; padding: 8px 12px;
+    background: rgba(255,253,245,.6);
   }
-  .resumen-totales .partida { border-color: rgba(242,194,48,.5); background: rgba(242,194,48,.13); }
+  .resumen-totales .partida { border-color: #c99a12; background: rgba(242,194,48,.18); }
   .resumen-totales span {
-    font-size: 10px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: #9aa78c;
+    font-size: 10px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: #6e675a;
   }
-  .resumen-totales b { font-size: 29px; line-height: 1; font-weight: 800; color: #f4ecd8; }
-  .resumen-totales .partida b { color: #f2c230; }
-  .resumen-totales b.neg, .resumen-totales .partida b.neg { color: #ff9d8f; }
-  .resumen-botones { display: flex; gap: 8px; margin-top: 10px; }
-  .btn-editar {
-    flex: 0 0 36%; height: 50px; border-radius: 999px; border: 1px solid rgba(201,210,186,.45);
-    font-size: 16px; font-weight: 800; color: #e8ecdc;
-  }
-  .btn-seguir {
-    flex: 1; min-width: 0; height: 50px; border-radius: 999px; background: #f2c230; padding: 0 12px;
-    font-size: 17px; font-weight: 800; color: #3a2c00; box-shadow: 0 4px 14px rgba(242,194,48,.35);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  .btn-editar:active, .btn-seguir:active { transform: translateY(1px); }
+  .resumen-totales b { font-size: 29px; line-height: 1; font-weight: 800; }
+  .resumen-totales .partida b { color: #8a6508; }
+  .resumen-totales b.neg, .resumen-totales .partida b.neg { color: #ab3325; }
 
   /* Exportar la imagen del resumen, en el dock de la hoja completa */
   .dock-exportar { padding-top: 10px; padding-bottom: 10px; }
@@ -585,6 +602,124 @@
   .btn-copiar-detalles:active { transform: translateY(1px); }
   .detalles-aviso { margin: 8px 0 0; text-align: center; font-size: 13px; line-height: 1.5; color: #b7c2a4; }
   .detalles-aviso.bien { color: #a8d08d; font-weight: 600; }
+
+  /* Guía de turno, parte superior de la vista unificada: los 3 pasos
+     clicables en una fila y, del paso actual, título corto y la cifra
+     que hace falta. Los botones no van aquí: están siempre abajo, en
+     el dock, donde está el pulgar. El dado va sin número. */
+  .fase-pasos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .fase-pasos button {
+    border: 1.5px solid #b9ad8f; border-radius: 999px; padding: 6px 4px; min-height: 38px;
+    font-size: 12.5px; font-weight: 700; color: #6e675a; background: rgba(255,253,245,.55);
+    white-space: nowrap;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .fase-pasos button:active { background: #26241d; border-color: #26241d; color: #f2c230; }
+  .fase-pasos button.activo { background: #26241d; border-color: #26241d; color: #f2c230; }
+  .fase-pasos button.hecho { border-color: #2e5a3c; color: #2e5a3c; }
+  .guia-fila { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+  .guia-dado { display: flex; flex-shrink: 0; line-height: 0; }
+  .guia-info { flex: 1; min-width: 0; }
+  .guia-ronda {
+    margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .12em;
+    text-transform: uppercase; color: #6e675a; white-space: nowrap;
+  }
+  .guia-titulo { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+  .guia-compacta h2 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+  .btn-fase-detalle {
+    display: grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0;
+    border: 2px solid #b9ad8f; border-radius: 999px; background: rgba(255,253,245,.7);
+    font-size: 17px; font-weight: 800; line-height: 1; color: #55503f;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .btn-fase-detalle:active { background: #26241d; border-color: #26241d; color: #f2c230; }
+  /* Ancho y alto fijos, con el texto siempre «Total»: el recuadro no
+     cambia de tamaño al pasar de fase ni según las cifras del número.
+     Qué total es lo dice el título del paso. */
+  .guia-cifra {
+    flex-shrink: 0; width: 96px; height: 78px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; border: 2px solid #b9ad8f; border-radius: 14px;
+    padding: 7px 10px 9px; background: rgba(255,253,245,.7);
+  }
+  .guia-cifra.rosa { border-color: #c45a80; background: rgba(231,127,162,.14); }
+  .guia-cifra.amarillos { border-color: #c99a12; background: rgba(242,194,48,.18); }
+  .guia-cifra span {
+    display: block; font-size: 10px; font-weight: 700; letter-spacing: .1em;
+    text-transform: uppercase; color: #6e675a; white-space: nowrap;
+  }
+  .guia-cifra b { display: block; margin-top: 1px; font-size: 38px; line-height: 1; font-weight: 800; }
+  .guia-cifra b.neg { color: #ab3325; }
+  @media (max-width: 380px) {
+    .guia-compacta h2 { font-size: 20px; }
+    .guia-cifra { width: 88px; height: 72px; }
+    .guia-cifra b { font-size: 32px; }
+    .fase-pasos button { font-size: 12px; }
+  }
+  /* Editar, en la barra inferior junto a Atrás y Siguiente */
+  .btn-editar-dock {
+    flex-shrink: 0; height: 52px; border-radius: 999px; border: 1px solid rgba(201,210,186,.4);
+    padding: 0 16px; font-size: 16px; font-weight: 700; color: #e8ecdc; white-space: nowrap;
+  }
+  .btn-editar-dock:active { transform: translateY(1px); }
+  /* El detalle de la fase, tras el «?»: la explicación completa, fuera
+     de la guía compacta para que esta solo enseñe título y total */
+  .fase-detalle-cuerpo { padding: 4px 0 18px; }
+  .fase-detalle-cuerpo p { margin: 10px 0 0; font-size: 15.5px; line-height: 1.6; color: #55503f; }
+  .fase-detalle-cuerpo p b { color: #26241d; }
+
+
+  /* Alarmas de validación: avisan de un dado imposible o de un conteo
+     que no cuadra, sin bloquear nunca la entrada ni el Confirmar.
+     Al tocarlas se abre la razón. Ámbar sobre el papel, como el dado
+     amarillo, con el triángulo dibujado y no un emoji. */
+  .btn-alarma {
+    display: inline-grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0;
+    border-radius: 999px; border: 2px solid #b7791f; background: rgba(242,194,48,.32);
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .btn-alarma:active { background: #f2c230; }
+  .btn-alarma svg { display: block; }
+  .campo.con-alarma { border-color: #c2410c; box-shadow: 0 0 0 2px rgba(216,73,59,.28); }
+  .campo.activo.con-alarma {
+    border-color: #c2410c; background: #fffdf5; box-shadow: 0 0 0 3px rgba(216,73,59,.35);
+  }
+  /* En la barra en vivo solo salta el conteo cuando ya sobran dados:
+     mientras se apunta, llevar menos de los de la ronda es lo normal */
+  .barra-alarma {
+    display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; min-height: 38px;
+    border-radius: 999px; border: 1.5px solid rgba(242,194,48,.75);
+    background: rgba(242,194,48,.16); padding: 4px 12px 4px 8px;
+    font-size: 13px; font-weight: 800; color: #f2d98c; white-space: nowrap;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .barra-alarma:active { background: rgba(242,194,48,.34); }
+  /* En el resumen, el conteo que no cuadra va en una banda bajo la
+     cabecera; la cara imposible, junto a su color */
+  .resumen-alarma-conteo {
+    display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 10px;
+    border: 1.5px solid #c99a12; border-radius: 12px; background: rgba(242,194,48,.24);
+    padding: 8px 12px; text-align: left; font-size: 13.5px; font-weight: 700; color: #5a4300;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .resumen-alarma-conteo:active { background: rgba(242,194,48,.42); }
+  .resumen-alarma-conteo .txt { flex: 1; min-width: 0; line-height: 1.35; }
+  .resumen-alarma-conteo .mas { flex-shrink: 0; font-size: 18px; font-weight: 800; color: #8a6508; }
+  .resumen-colores .btn-alarma { width: 36px; height: 36px; }
+  /* La razón de la alarma, en la misma hoja de papel que el resto de
+     diálogos, con el triángulo grande y un botón para seguir */
+  .velo-alarma { z-index: 40; }
+  .alarma-cab { display: flex; align-items: center; gap: 12px; }
+  .alarma-cab .icono { display: grid; place-items: center; flex-shrink: 0; line-height: 0; }
+  .alarma-cuerpo { padding: 2px 0 4px; }
+  .alarma-cuerpo p { margin: 10px 0 0; font-size: 15.5px; line-height: 1.6; color: #55503f; }
+  .alarma-cuerpo p b { color: #26241d; }
+  .btn-alarma-ok {
+    display: flex; align-items: center; justify-content: center; width: 100%;
+    height: 52px; margin: 16px 0 14px; border-radius: 999px; background: #26241d;
+    font-size: 16px; font-weight: 800; color: #f2c230;
+  }
+  .btn-alarma-ok:active { transform: translateY(1px); }
 
   /* Recordatorio de puntuación */
   .velo {
@@ -813,8 +948,10 @@ function etiquetasDados(c){
 
 /* Un dado con su forma de verdad y el número de caras dentro, sin
    puntitos: cuadrado el d6, rombo el d8, pentágono el d12 y hexágono
-   facetado el d20. */
-function dado(color, caras, size, jaspeado) {
+   facetado el d20. En la guía de turno va sin número
+   (sinNumero): un 8 dentro del dado amarillo se confunde con la
+   puntuación que la pantalla está enseñando. */
+function dado(color, caras, size, jaspeado, sinNumero) {
   size = size || 34;
   var faceta = 'stroke="'+color.borde+'" stroke-width="1.1" opacity="0.55" fill="none"';
   var forma = "";
@@ -840,11 +977,13 @@ function dado(color, caras, size, jaspeado) {
         return '<circle cx="'+m[0]+'" cy="'+m[1]+'" r="'+m[2]+'" fill="'+(i%2?"#bfe0ff":"#1d4e79")+'" opacity="0.75"/>';
       }).join("");
   }
-  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 40 40" aria-hidden="true" ' +
-    'style="flex-shrink:0;filter:drop-shadow(0 2px 2px rgba(60,50,25,.3))">' + forma + motas +
+  var numero = sinNumero ? "" :
     '<text x="20" y="'+(caras===20?22.5:21)+'" text-anchor="middle" dominant-baseline="central" ' +
     'fill="'+color.tinta+'" font-size="'+(caras>=10?13.5:16)+'" font-weight="800" ' +
-    'style="font-family:\'Bricolage Grotesque\',system-ui,sans-serif">'+caras+'</text></svg>';
+    'style="font-family:\'Bricolage Grotesque\',system-ui,sans-serif">'+caras+'</text>';
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 40 40" aria-hidden="true" ' +
+    'style="flex-shrink:0;filter:drop-shadow(0 2px 2px rgba(60,50,25,.3))">' + forma + motas +
+    numero + '</svg>';
 }
 function dados(color, size) {
   return '<span class="dados" aria-hidden="true">' +
@@ -897,9 +1036,64 @@ function hayDados(r) {
 }
 /* Ronda completa: los 7 colores tienen al menos un dado escrito. Se mira
    la expresión y no el conteo, para que un nº de rojos suelto sin caras
-   no cuente como dado jugado. */
-function rondaCompleta(r) {
+   no cuente como dado jugado. En la ronda 1 solo se tiene el dado
+   amarillo, así que con él escrito la ronda ya está completa. */
+function rondaCompleta(r, indice) {
+  if (indice === 0) return evaluar(r.a).terminos >= 1;
   return COLORES.every(function(c){ return evaluar(r[c.key]).terminos >= 1; });
+}
+/* Qué colores se enseñan en una ronda: en la 1, solo el amarillo, que es
+   el único dado que se tiene. Si una partida guardada de antes trae
+   dados de otro color en la ronda 1, ese campo se sigue enseñando para
+   poder corregirlos, en vez de dejarlos escondidos contando. */
+function coloresVisibles(r, indice) {
+  if (indice !== 0) return COLORES;
+  return COLORES.filter(function(c){
+    return c.key === "a" || r[c.key] !== "" ||
+      (c.key === "c" && r.jaspeado) || (c.key === "d" && r.rojos !== "");
+  });
+}
+
+/* ── Validaciones que avisan, nunca bloquean ────────────────────────────
+   Si algo apuntado es imposible se enseña una alarma ⚠ y, al tocarla,
+   la razón. Nada impide seguir escribiendo ni confirmar: es un aviso
+   por si se ha colado un dedazo, no una puerta. */
+var MAX_CARA = { a:8, b:12, c:12, d:8, e:20, f:6, g:12 };
+/* Las caras escritas que ese color no puede dar: un 15 en un color que
+   solo llega a d12. En los rojos manda el valor absoluto (un −9 tampoco
+   existe) y, si el nº de rojos corregido a mano es mayor que los
+   términos escritos, lo escrito es la suma hecha de cabeza («12» con
+   3 rojos) y no una cara, así que no se valida como dado suelto. */
+function carasImposibles(r, color) {
+  var terminos = terminosDe(r[color.key]);
+  if (color.key === "d") {
+    var n = num(r.rojos);
+    if (n !== null && n > terminos.length) return [];
+  }
+  var max = MAX_CARA[color.key];
+  return terminos.filter(function(t){ return Math.abs(t) > max; });
+}
+/* Dados de la ronda sin contar el piadoso (rosa): en la ronda N deben
+   ser N, porque se empieza con uno y cada ronda se gana otro. */
+function totalDadosSinRosa(r) {
+  return COLORES.reduce(function(s, c){
+    return c.key === "g" ? s : s + conteoDados(r, c);
+  }, 0);
+}
+function iconoAlarma(size) {
+  size = size || 22;
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 40 40" aria-hidden="true">' +
+    '<path d="M20 5 L36.5 33.5 H3.5 Z" fill="#f2c230" stroke="#8a6508" stroke-width="2.6" ' +
+    'stroke-linejoin="round"/>' +
+    '<rect x="18.4" y="16" width="3.2" height="9.5" rx="1.6" fill="#3a2c00"/>' +
+    '<circle cx="20" cy="29.6" r="1.9" fill="#3a2c00"/></svg>';
+}
+/* El botón de alarma: tipo es «conteo» o «cara:<color>», y la razón se
+   reconstruye al abrirla desde lo apuntado en ese momento. */
+function htmlBotonAlarma(tipo, etiqueta) {
+  return '<button type="button" class="btn-alarma" data-accion="alarma" data-alarma="'+tipo+'" ' +
+    'aria-haspopup="dialog" aria-label="Alarma: '+etiqueta+'. Toca para ver la razón">' +
+    iconoAlarma(22) + '</button>';
 }
 /* Puntos de cada color en toda la partida, de mayor a menor (a igualdad,
    en orden A–G). El líder es el de más puntos; si empatan varios, lo son
@@ -972,11 +1166,20 @@ var guardado = cargarGuardado();
 var hoja = guardado ? guardado.hoja : hojaNueva();
 var vista = guardado ? guardado.vista : "ronda";   /* "ronda" | "hoja" */
 var verReglas = false;
+/* La guía de turno es siempre el funcionamiento, sin ajuste: al
+   confirmar una ronda se entra en la vista unificada —guía arriba,
+   resumen debajo, botones fijos abajo— y se recorren sus 3 fases.
+   En la ronda 10 no hay fases: resumen y a la hoja completa. */
+var faseGuiada = null;        /* fase de la guía en el modo resumen: 0 piadoso, 1 blancos, 2 dado nuevo */
+var faseMaxima = 0;           /* paso más lejano alcanzado en esta guía, para marcar los ya visitados */
+var verDetalleFase = false;   /* detalle de la fase abierto con el «?» */
+var alarmaAbierta = null;     /* razón de alarma abierta: «conteo» o «cara:<color>» */
 var confirmandoNueva = false;
-var resumen = false;          /* resumen amplio de la ronda recién confirmada */
+/* Completar los dados no cambia de vista por sí solo: se sigue en la
+   entrada hasta confirmar, con «Confirmar ronda» o con «Listo» /
+   «Siguiente» del teclado. Solo entonces se pasa al resumen. */
+var resumen = false;          /* modo resumen de la ronda recién confirmada (con la guía, salvo en la 10) */
 var campoAntesResumen = null; /* campo que estaba abierto al confirmar, para Editar */
-var resumenSuprimido = false; /* editando una ronda completa: que el resumen no salte solo */
-var temporizadorResumen = null; /* salto al resumen al completarse la ronda */
 var barraVisible = false;     /* si la barra en vivo estaba en el último pintado */
 var campo = null;             /* campo abierto en el teclado de dados */
 var cursorCampo = null;       /* posición del cursor en ese campo; null = al final */
@@ -985,7 +1188,8 @@ var llevarCampoALaVista = false;
 var exportando = false;
 var exportEstado = "";     /* aviso bajo el botón, solo si algo falla */
 var exportBien = false;
-var imagenLista = null;    /* PNG ya generado y en pantalla: {url, archivo, datos} */
+var imagenLista = null;    /* PNG ya generado: {url, archivo, datos} */
+var imagenVisible = false; /* su ventana abierta; al cerrarla con Atrás, el PNG se conserva para poder volver a ella con Adelante */
 var ultimoIntento = null;  /* informe del último toque de exportación, para «Ver detalles» */
 var verDetalles = false;
 var ORDEN_CAMPOS = ["a","b","c","d","rojos","e","f","g"];
@@ -994,6 +1198,199 @@ var elScroll = document.getElementById("scroll");
 var elContenido = document.getElementById("contenido");
 var elDock = document.getElementById("dock");
 var elModal = document.getElementById("modal");
+
+/* ── Atrás del móvil, integrado en toda la hoja ───────────────────────
+   Cada pantalla es un paso del historial del navegador: la entrada de
+   la ronda, su resumen, cada paso de la guía, la hoja completa
+   y cada diálogo abierto. Así, el botón o gesto de atrás del móvil no
+   cierra la hoja: cierra primero el diálogo abierto y, si no hay,
+   vuelve a la pantalla anterior (de elegir dado nuevo a blancos, de
+   blancos a piadoso, de piadoso a la entrada de la ronda…). Solo al
+   llegar al primer paso, atrás sale de la hoja como antes. Adelante
+   recorre los mismos pasos en sentido contrario.
+   El paso se deduce del estado al pintar: render programa una
+   sincronización y, si el paso ha cambiado, se añade una entrada al
+   historial. Se espera al final del turno para que varios repintados
+   seguidos (confirmar una ronda, por ejemplo) cuenten como un solo
+   paso, y para recoger el scroll que
+   deja quien navega (irArriba, anclar la guía…) en el paso nuevo.
+   No todo es un paso nuevo: escribir dados, marcar el jaspeado o
+   , y el teclado de dados cuenta como uno
+   solo —abrirlo sí, pasar de un color a otro o cerrarlo a mano no—,
+   así atrás con el teclado abierto lo cierra y se queda en la ronda.
+   Cerrar un diálogo con su ✕, tocando fuera o con Escape consume su
+   paso (history.back), para que el siguiente atrás no lo reabra.
+   Si el navegador no deja tocar el historial (un iframe con sandbox,
+   alguna webview), todo sigue funcionando como antes y el botón
+   «← Atrás» de la guía retrocede a mano. */
+var histId = 0;              /* id del paso en el que estamos */
+var histProf = 0;            /* pasos que hay detrás dentro de la hoja */
+var histEpoca = 0;           /* partida: al empezar una nueva, los pasos de la anterior quedan caducados */
+var histEstado = null;       /* foto del paso actual */
+var histClave = null;        /* su clave, para saber si el paso ha cambiado */
+var seqHistorial = 0;
+var ultimoIdFisico = 0;      /* último paso que el navegador ha enseñado, para saber el sentido al saltar pasos caducados */
+var historialDisponible = true;
+var modoHistorial = null;    /* "replace": el próximo repintado corrige el paso en vez de añadir otro */
+var forzarPasoHistorial = false;
+var temporizadorHistorial = null;
+var scrollPorPaso = {};      /* scroll de la hoja en cada paso, para volver a donde estabas */
+try { history.scrollRestoration = "manual"; } catch (e) {}
+
+function estadoNav() {
+  return { pr: 1, id: histId, prof: histProf, epoca: histEpoca,
+    vista: vista, ronda: hoja.rondaActual, resumen: resumen, fase: faseGuiada,
+    reglas: verReglas, detalle: verDetalleFase, alarma: alarmaAbierta,
+    imagen: imagenVisible, detalles: verDetalles, nueva: confirmandoNueva,
+    campo: campo, campoAntes: campoAntesResumen };
+}
+function claveNav(e) {
+  return JSON.stringify([e.epoca, e.vista, e.ronda, e.resumen, e.fase,
+    e.reglas, e.detalle, e.alarma, e.imagen, e.detalles, e.nueva,
+    e.campo, e.campoAntes]);
+}
+/* Pasar de un campo a otro, cerrar el teclado a mano o perder el
+   campo al que volvería Editar no son pasos nuevos: corrigen el paso
+   actual. Abrir el teclado sí lo es, para que atrás lo cierre. */
+function soloCorreccion(antes, ahora) {
+  if (!antes) return false;
+  if (!antes.campo && ahora.campo) return false;
+  return antes.epoca === ahora.epoca && antes.vista === ahora.vista &&
+    antes.ronda === ahora.ronda && antes.resumen === ahora.resumen &&
+    antes.fase === ahora.fase && antes.reglas === ahora.reglas &&
+    antes.detalle === ahora.detalle && antes.alarma === ahora.alarma &&
+    antes.imagen === ahora.imagen && antes.detalles === ahora.detalles &&
+    antes.nueva === ahora.nueva;
+}
+function programarSyncHistorial() {
+  if (temporizadorHistorial !== null) return;
+  temporizadorHistorial = setTimeout(sincronizarHistorial, 0);
+}
+function sincronizarHistorial() {
+  if (temporizadorHistorial !== null) {
+    clearTimeout(temporizadorHistorial);
+    temporizadorHistorial = null;
+  }
+  var e = estadoNav(), clave = claveNav(e);
+  if (!forzarPasoHistorial && modoHistorial !== "replace" && clave === histClave) {
+    modoHistorial = null;
+    return;
+  }
+  var reemplazar = !forzarPasoHistorial &&
+    (modoHistorial === "replace" || histClave === null || soloCorreccion(histEstado, e));
+  if (reemplazar) { e.id = histId; e.prof = histProf; }
+  else { seqHistorial += 1; e.id = seqHistorial; e.prof = histProf + 1; }
+  if (historialDisponible) {
+    try {
+      if (reemplazar) history.replaceState(e, "");
+      else history.pushState(e, "");
+    } catch (err) { historialDisponible = false; }
+  }
+  histId = e.id; histProf = e.prof; histEstado = e; histClave = clave;
+  ultimoIdFisico = e.id;
+  scrollPorPaso[e.id] = elScroll.scrollTop;
+  modoHistorial = null;
+  forzarPasoHistorial = false;
+}
+/* Retroceder un paso de verdad, si queda alguno dentro de la hoja.
+   Lo usan el «← Atrás» de la guía y el cierre de los diálogos: el
+   popstate restaura la pantalla anterior tal como estaba. */
+function retrocederHistorial() {
+  sincronizarHistorial();
+  if (historialDisponible && histProf > 0) {
+    history.back();
+    return true;
+  }
+  return false;
+}
+/* Volver a un paso: se restaura la pantalla entera —vista, ronda,
+   resumen y guía, diálogo, teclado— y su scroll. */
+function restaurarPaso(s) {
+  if (temporizadorHistorial !== null) {
+    clearTimeout(temporizadorHistorial);
+    temporizadorHistorial = null;
+  }
+  modoHistorial = null;
+  forzarPasoHistorial = false;
+  vista = s.vista === "hoja" ? "hoja" : "ronda";
+  var r = Number(s.ronda);
+  hoja.rondaActual = isFinite(r) ? Math.max(0, Math.min(9, Math.floor(r))) : 0;
+  resumen = !!s.resumen;
+  faseGuiada = (s.fase === 0 || s.fase === 1 || s.fase === 2) ? s.fase : null;
+  if (faseGuiada !== null && faseGuiada > faseMaxima) faseMaxima = faseGuiada;
+  verReglas = !!s.reglas;
+  verDetalleFase = !!s.detalle && faseGuiada !== null;
+  alarmaAbierta = (s.alarma === "conteo" ||
+    (typeof s.alarma === "string" && /^cara:[a-g]$/.test(s.alarma))) ? s.alarma : null;
+  imagenVisible = !!s.imagen && !!imagenLista;
+  verDetalles = !!s.detalles && !!ultimoIntento;
+  confirmandoNueva = !!s.nueva;
+  campo = ORDEN_CAMPOS.indexOf(s.campo) !== -1 ? s.campo : null;
+  cursorCampo = null;
+  cursorFinCampo = null;
+  campoAntesResumen = ORDEN_CAMPOS.indexOf(s.campoAntes) !== -1 ? s.campoAntes : null;
+  if (vista === "hoja") {
+    resumen = false; faseGuiada = null; verDetalleFase = false; campo = null;
+    alarmaAbierta = null;
+  }
+  /* En la ronda 1 solo se enseña el amarillo: un campo de otro color
+     que venga de un paso guardado de antes no tiene dónde pintarse */
+  if (hoja.rondaActual === 0) {
+    var visibles = coloresVisibles(rondaActual(), 0).map(function(c){ return c.key; });
+    if (campo && campo !== "rojos" && visibles.indexOf(campo) === -1) campo = null;
+    if (campo === "rojos" && visibles.indexOf("d") === -1) campo = null;
+    if (campoAntesResumen && campoAntesResumen !== "rojos" &&
+        visibles.indexOf(campoAntesResumen) === -1) campoAntesResumen = null;
+    if (campoAntesResumen === "rojos" && visibles.indexOf("d") === -1)
+      campoAntesResumen = null;
+  }
+  /* Resumen y guía van juntos: una fase implica resumen, y un resumen
+     de las rondas 1–9 lleva su guía desde el primer paso. */
+  if (faseGuiada !== null) resumen = true;
+  else if (resumen && hoja.rondaActual < 9) faseGuiada = 0;
+  var scrollGuardado = scrollPorPaso[s.id];
+  llevarCampoALaVista = !!campo && typeof scrollGuardado !== "number";
+  histId = s.id;
+  histProf = s.prof;
+  histEpoca = s.epoca;
+  histEstado = estadoNav();
+  histClave = claveNav(histEstado);
+  /* Si al sanear el paso ha cambiado algo (la imagen ya no está…), se
+     corrige su entrada en vez de añadir otra */
+  if (histClave !== claveNav(s)) modoHistorial = "replace";
+  render();
+  if (typeof scrollGuardado === "number") elScroll.scrollTop = scrollGuardado;
+  else irArriba();
+}
+window.addEventListener("popstate", function(e) {
+  var s = e.state;
+  if (!s || s.pr !== 1 || typeof s.id !== "number") return;
+  var sentido = s.id < ultimoIdFisico ? -1 : s.id > ultimoIdFisico ? 1 : 0;
+  ultimoIdFisico = s.id;
+  if (s.epoca !== histEpoca) {
+    /* Paso de la partida anterior, tras empezar una nueva: se salta en
+       el mismo sentido, para que atrás salga de la hoja sin resucitar
+       pantallas de la partida borrada */
+    if (sentido < 0) history.back();
+    else if (sentido > 0) history.forward();
+    return;
+  }
+  restaurarPaso(s);
+});
+/* El scroll de cada paso se va guardando mientras se mira, para que
+   atrás y adelante vuelvan a donde estabas. Mientras un paso nuevo
+   está por sincronizar, el scroll que se mueve es el suyo (irArriba,
+   anclar la guía) y no debe pisar el del paso que se deja. */
+var scrollPorGuardar = false;
+elScroll.addEventListener("scroll", function() {
+  if (scrollPorGuardar) return;
+  scrollPorGuardar = true;
+  requestAnimationFrame(function() {
+    scrollPorGuardar = false;
+    if (histClave !== null && claveNav(estadoNav()) === histClave)
+      scrollPorPaso[histId] = elScroll.scrollTop;
+  });
+}, { passive: true });
 
 function rondaActual(){ return hoja.rondas[hoja.rondaActual]; }
 function irArriba(){ elScroll.scrollTop = 0; }
@@ -1069,14 +1466,24 @@ function recogerCursor() {
     cursorFinCampo = activo.selectionEnd;
   }
 }
+/* Orden de campos de la ronda que se está apuntando: en la 1 solo el
+   amarillo (y cualquier color con dados de una partida anterior), para
+   que «Siguiente» no lleve a un campo que no se enseña. */
+function ordenCamposActual() {
+  var visibles = coloresVisibles(rondaActual(), hoja.rondaActual)
+    .map(function(c){ return c.key; });
+  var orden = [];
+  visibles.forEach(function(k){
+    orden.push(k);
+    if (k === "d") orden.push("rojos");
+  });
+  return orden;
+}
 function abrirCampo(c, pos, fin) {
-  /* Tocar un campo con el resumen abierto es editar: se vuelve a la entrada.
-     Y si la ronda ya está completa, tocar un campo también es editarla:
-     el resumen automático queda suprimido hasta confirmar a mano o
-     cambiar de ronda o de vista. */
-  if (resumen || rondaCompleta(rondaActual())) resumenSuprimido = true;
-  cancelarResumenAutomatico();
+  if (ordenCamposActual().indexOf(c) === -1) return;
+  /* Tocar un campo con el resumen abierto es editar: se vuelve a la entrada. */
   if (resumen) { resumen = false; campoAntesResumen = null; }
+  faseGuiada = null;
   if (campo === c) return;
   campo = c;
   cursorCampo = typeof pos === "number" ? pos : null;
@@ -1118,15 +1525,16 @@ function indiceDesdeToque(el, clientX) {
 function siguienteCampo() {
   if (!campo) return;
   /* Con la ronda completa, «Siguiente»/«Listo» ya no recorre campos:
-     muestra el resumen directamente, sin esperar a Confirmar. Si se está
-     editando una ronda completa, sigue recorriendo como siempre. */
-  if (!resumenSuprimido && rondaCompleta(rondaActual())) {
-    mostrarResumenAutomatico();
+     es el confirmar y pasa al resumen con la guía. Si falta algún
+     color, recorre los campos como siempre. */
+  if (rondaCompleta(rondaActual(), hoja.rondaActual)) {
+    confirmar();
     return;
   }
-  var pos = ORDEN_CAMPOS.indexOf(campo);
-  var destino = ORDEN_CAMPOS[pos+1] || null;
-  if (destino === "rojos" && rondaActual().rojos !== "") destino = "e";
+  var orden = ordenCamposActual();
+  var pos = orden.indexOf(campo);
+  var destino = orden[pos+1] || null;
+  if (destino === "rojos" && rondaActual().rojos !== "") destino = orden[pos+2] || null;
   campo = destino;
   cursorCampo = null;
   cursorFinCampo = null;
@@ -1136,61 +1544,103 @@ function siguienteCampo() {
 function irA(j) {
   campo = null;
   resumen = false;
+  faseGuiada = null;
+  verDetalleFase = false;
+  alarmaAbierta = null;
   campoAntesResumen = null;
-  resumenSuprimido = false;
   hoja.rondaActual = Math.max(0, Math.min(9, j));
   vista = "ronda";
   render();
   irArriba();
-  /* Saltar a una ronda ya completa muestra su resumen directamente */
-  mostrarResumenAutomatico();
 }
-/* Confirmar ya no salta de ronda: la barra se reemplaza por el resumen
-   amplio de esta ronda —total y amarillos a la vista para el orden de
-   juego— y desde ahí se edita o se sigue a la siguiente. */
+/* Confirmar —el botón, o «Listo»/«Siguiente» con la ronda completa—
+   es la única vía al resumen: no salta de ronda, cambia a la vista
+   unificada, con la guía arriba y el resumen de la ronda debajo en la
+   misma hoja, y los botones fijos abajo. En la ronda 10 no hay
+   fases: resumen y hoja. */
 function confirmar() {
-  cancelarResumenAutomatico();
-  resumenSuprimido = false;
   campoAntesResumen = campo;
   campo = null;
+  verDetalleFase = false;
   rondaActual().confirmada = true;
   resumen = true;
+  if (hoja.rondaActual < 9) { faseGuiada = 0; faseMaxima = 0; }
+  else faseGuiada = null;
   render();
   irArriba();
 }
-/* Cuando la ronda está completa —los 7 colores con al menos un dado— el
-   resumen se muestra directamente, sin esperar a pulsar Confirmar, y la
-   ronda queda confirmada. Se deja un breve margen tras la última tecla
-   para poder terminar de escribir una cara de dos cifras (un 12 rosa, un
-   17 verde) o añadir otro dado con + sin que el resumen interrumpa a
-   mitad; pulsar «Siguiente»/«Listo» o cerrar el teclado lo muestra al
-   momento. Editar desde el resumen suprime el salto automático, para
-   poder corregir la ronda completa sin que rebote. */
-function cancelarResumenAutomatico() {
-  if (temporizadorResumen !== null) {
-    clearTimeout(temporizadorResumen);
-    temporizadorResumen = null;
+/* Siguiente en la guía: a la fase que toca o, tras la de
+   elegir dado nuevo, a la ronda siguiente. Entre fases el scroll se
+   queda donde estaba, con la guía arriba y el resumen abajo: nada de volver arriba ni perder ninguno de los dos.
+   Se guarda y se restaura tras pintar porque el repintado puede
+   recortarlo si la fase nueva es algo más corta. */
+function siguienteFase() {
+  verDetalleFase = false;
+  if (faseGuiada !== null && faseGuiada < 2) {
+    var scrollAntes = elScroll.scrollTop;
+    faseGuiada += 1;
+    if (faseGuiada > faseMaxima) faseMaxima = faseGuiada;
+    render();
+    elScroll.scrollTop = scrollAntes;
+    return;
+  }
+  faseGuiada = null;
+  resumen = false;
+  campoAntesResumen = null;
+  campo = null;
+  if (hoja.rondaActual < 9) hoja.rondaActual += 1;
+  else vista = "hoja";
+  render();
+  irArriba();
+}
+/* Tocar un paso de arriba (1, 2, 3) lleva directo a esa fase, además
+   de poder volver con «← Atrás» o con el atrás del móvil. Hacia atrás
+   se retrocede en el historial los pasos que hagan falta, y hacia
+   adelante se dejan en el historial las fases intermedias, para que
+   atrás siga recorriendo la guía paso a paso y no se salte ninguna.
+   El scroll se queda con la guía a la vista, como entre fases. */
+function irAFase(k) {
+  if (faseGuiada === null || k === faseGuiada || k < 0 || k > 2) return;
+  verDetalleFase = false;
+  var scrollAntes = elScroll.scrollTop;
+  if (k < faseGuiada) {
+    sincronizarHistorial();
+    if (historialDisponible && histProf >= faseGuiada - k) {
+      history.go(k - faseGuiada);
+      return;
+    }
+    faseGuiada = k;
+    render();
+    elScroll.scrollTop = scrollAntes;
+    return;
+  }
+  while (faseGuiada < k) {
+    faseGuiada += 1;
+    if (faseGuiada > faseMaxima) faseMaxima = faseGuiada;
+    render();
+    sincronizarHistorial();
+  }
+  elScroll.scrollTop = scrollAntes;
+}
+/* Atrás en la guía, con el botón visible o con el del móvil: al paso
+   anterior, sea la fase de antes o la entrada de la ronda. Si el
+   navegador no deja tocar el historial, se retrocede a mano. */
+function retrocederFase() {
+  if (retrocederHistorial()) return;
+  verDetalleFase = false;
+  if (faseGuiada !== null && faseGuiada > 0) {
+    var scrollAntes = elScroll.scrollTop;
+    faseGuiada -= 1;
+    render();
+    elScroll.scrollTop = scrollAntes;
+  } else {
+    editarResumen();
   }
 }
-function mostrarResumenAutomatico() {
-  cancelarResumenAutomatico();
-  if (vista !== "ronda" || resumen || resumenSuprimido ||
-      !rondaCompleta(rondaActual())) return;
-  confirmar();
-}
-function programarResumenAutomatico() {
-  cancelarResumenAutomatico();
-  if (vista !== "ronda" || resumen || resumenSuprimido ||
-      !rondaCompleta(rondaActual())) return;
-  temporizadorResumen = setTimeout(function(){
-    temporizadorResumen = null;
-    mostrarResumenAutomatico();
-  }, 800);
-}
 function editarResumen() {
-  cancelarResumenAutomatico();
-  resumenSuprimido = true;
   resumen = false;
+  faseGuiada = null;
+  verDetalleFase = false;
   campo = campoAntesResumen;
   campoAntesResumen = null;
   cursorCampo = null;
@@ -1199,16 +1649,14 @@ function editarResumen() {
   render();
 }
 function seguirResumen() {
-  cancelarResumenAutomatico();
-  resumenSuprimido = false;
   resumen = false;
+  faseGuiada = null;
   campoAntesResumen = null;
   campo = null;
   if (hoja.rondaActual < 9) hoja.rondaActual += 1;
   else vista = "hoja";
   render();
   irArriba();
-  mostrarResumenAutomatico();
 }
 
 /* ── Pintado ────────────────────────────────────────────────────────── */
@@ -1227,8 +1675,9 @@ function htmlRonda() {
       '<span class="t'+(t!==null?" con":"")+'">'+(t!==null?fmt(t):"·")+'</span></button>';
   }).join("") + '</nav>';
 
-  var filas = COLORES.map(function(color){
+  var filas = coloresVisibles(r, i).map(function(color){
     var valor = r[color.key];
+    var imposibles = carasImposibles(r, color);
     var ev = evaluar(valor), suma = ev.valor, terminos = ev.terminos;
     var pts = p[color.key];
     var activo = campo === color.key;
@@ -1237,11 +1686,17 @@ function htmlRonda() {
       '<div class="color-info"><p class="titulo display"><span class="letra">'+color.letra+'</span>'+color.nombre +
       '<span class="caras">'+etiquetasDados(color)+'</span></p>' +
       '<p class="regla">'+color.regla+'</p></div>' +
+      (imposibles.length
+        ? htmlBotonAlarma("cara:"+color.key,
+            "un dado "+SINGULAR[color.key]+" no puede valer "+
+            imposibles.map(fmt).join(" ni "))
+        : "") +
       '<span class="pts display tnum'+(pts===null?" vacio":pts<0?" neg":"")+'"'+
       (pts===null?"":' aria-label="'+fmt(pts)+' puntos"')+'>'+(pts===null?"—":fmt(pts))+'</span></div>';
 
     h += '<div class="campo-envoltura">' +
-      '<input class="casilla campo display'+(activo?" activo":"")+'" style="font-size:'+tamano+'px" ' +
+      '<input class="casilla campo display'+(activo?" activo":"")+
+      (imposibles.length?" con-alarma":"")+'" style="font-size:'+tamano+'px" ' +
       'data-campo="'+color.key+'" value="'+esc(bonita(valor))+'" readonly inputmode="none" ' +
       'autocomplete="off" autocorrect="off" spellcheck="false" placeholder="'+color.ejemplo+'" ' +
       'aria-label="Dados '+color.nombre.toLowerCase()+' ('+etiquetasDados(color)+'), ronda '+(i+1)+'. Escribe cada cara separada por más o menos" />' +
@@ -1286,7 +1741,10 @@ function htmlRonda() {
       (r.confirmada ? '<p class="confirmada">Confirmada · puedes corregirla</p>' : "") + '</div>' +
       '<label class="nombre"><span>Nombre</span>' +
       '<input id="nombre" class="display" maxlength="60" placeholder="Tu nombre" value="'+esc(hoja.nombre)+'" autocomplete="name" aria-label="Tu nombre, para el resumen y la imagen" /></label></div>' +
-      '<div class="ayuda-fila"><p>Escribe cada dado separado por <span class="mas">+</span> —4+8+3— y la hoja suma y multiplica.</p>' +
+      '<div class="ayuda-fila"><p>' + (i === 0 && coloresVisibles(r, i).length === 1
+        ? 'En la ronda 1 solo tienes tu dado amarillo: escribe su cara y la hoja lo apunta.'
+        : 'Escribe cada dado separado por <span class="mas">+</span> —4+8+3— y la hoja suma y multiplica.') +
+      '</p>' +
       '<p class="puntos-lab">Puntos</p></div>' +
       '<ul class="colores">'+filas+'</ul>' +
       '<div class="total-fila">' +
@@ -1364,7 +1822,7 @@ function htmlHoja() {
 
   return '<section class="papel hoja tabla-hoja">' +
     '<div class="hoja-cab"><h2 class="display">Hoja completa</h2>' +
-    '<label class="nombre"><span>Nombre</span>' +
+    '<label class="nombre'+(hoja.nombre.trim() ? "" : " pendiente")+'"><span>Nombre</span>' +
     '<input id="nombre" class="display" maxlength="60" placeholder="Tu nombre" value="'+esc(hoja.nombre)+'" autocomplete="name" aria-label="Tu nombre, para el resumen y la imagen" /></label></div>' +
     '<table class="tnum"><thead>'+cabecera+'</thead><tbody>'+cuerpo+'</tbody></table>' +
     '<p class="tabla-nota">Cada casilla son los puntos ya calculados de ese color. Toca una ronda para editarla.</p>' +
@@ -1424,7 +1882,8 @@ function htmlTeclado() {
       tecla("C","limpiar","suave c","Vaciar el campo")+
       digito("0")+
       '<button type="button" class="siguiente display" data-accion="siguiente">' +
-        (campo==="g" ? "Listo ✓" : "Siguiente →") + '</button>' +
+        (ordenCamposActual().indexOf(campo) === ordenCamposActual().length - 1
+          ? "Listo ✓" : "Siguiente →") + '</button>' +
     '</div></div></div>';
 }
 
@@ -1432,28 +1891,40 @@ function htmlTeclado() {
    jugados, cada uno en miniatura con su cara («5+3» en azules son dos
    dados azules con un 5 y un 3). Los colores sin dados no aparecen, y
    los totales —ronda, amarillos y partida— quedan para el resumen
-   amplio que se muestra al completarse la ronda o al confirmar. */
+   amplio que se muestra al confirmar la ronda. */
 function htmlBarra() {
   var r = rondaActual();
   var jugados = COLORES.filter(function(c){ return conteoDados(r, c) > 0; });
+  var total = totalDadosSinRosa(r), esperados = hoja.rondaActual + 1;
   return '<section class="barra-resumen" aria-label="Dados jugados en la ronda '+(hoja.rondaActual+1)+': ' +
     jugados.map(function(c){ return etiquetaDados(c, conteoDados(r, c)); }).join(", ") + '">' +
     '<div class="dock-wrap barra-fila">' +
     '<div class="barra-dados">' +
       jugados.map(function(c){ return miniDados(r, c, true); }).join("") +
-    '</div></div></section>';
+    '</div>' +
+    /* Sobrar ya es imposible a mitad de apuntar; faltar, no: aún se está
+       escribiendo. El conteo completo se revisa en el resumen. */
+    (total > esperados
+      ? '<button type="button" class="barra-alarma display tnum" data-accion="alarma" ' +
+        'data-alarma="conteo" aria-haspopup="dialog" ' +
+        'aria-label="Alarma: llevas '+total+' dados sin contar el rosa y en la ronda '+
+        esperados+' deberías tener '+esperados+'. Toca para ver la razón">' +
+        iconoAlarma(20) + total+" de "+esperados+" dados</button>"
+      : "") +
+    '</div></section>';
 }
 
-/* El resumen amplio que reemplaza a la barra al confirmar: por color, los
-   dados apuntados con sus valores y sus puntos; el total de la ronda y
-   el de la partida; y Editar, que vuelve a la entrada con todo intacto. */
+/* El resumen de la ronda, parte inferior de la vista unificada: por
+   color, los dados apuntados con sus valores y sus puntos, y el total
+   de la ronda y el de la partida. Sin botones: Editar va abajo. */
 function htmlResumen(total, acumulado) {
   var i = hoja.rondaActual, r = rondaActual(), p = puntos(r);
   var amarillos = p.a === null ? 0 : p.a;
   var totalRondaResumen = total === null ? 0 : total;
 
-  var filas = COLORES.map(function(color){
+  var filas = coloresVisibles(r, i).map(function(color){
     var cantidad = conteoDados(r, color);
+    var imposibles = carasImposibles(r, color);
     var expresion = r[color.key];
     var pts = p[color.key];
     var valores;
@@ -1472,28 +1943,238 @@ function htmlResumen(total, acumulado) {
       '<span class="resumen-dados">'+miniDados(r, color)+'</span>' +
       '<span class="resumen-info"><span class="resumen-nombre">'+color.letra+" · "+color.nombre+'</span>' +
       '<span class="resumen-valores tnum" title="'+esc(valores)+'">'+esc(valores)+'</span></span>' +
+      (imposibles.length
+        ? htmlBotonAlarma("cara:"+color.key,
+            "un dado "+SINGULAR[color.key]+" no puede valer "+
+            imposibles.map(fmt).join(" ni "))
+        : "") +
       '<span class="resumen-pts display tnum'+(pts!==null && pts<0 ? " neg" : "")+'">' +
       (pts===null ? "—" : fmt(pts)) + '</span></li>';
   }).join("");
 
-  return '<section class="resumen-ronda" aria-label="Resumen de la ronda '+(i+1)+' confirmada">' +
-    '<div class="dock-wrap">' +
+  var totalDados = totalDadosSinRosa(r), esperados = i + 1;
+  return '<section class="resumen-unificado" aria-label="Resumen de la ronda '+(i+1)+' confirmada">' +
     '<div class="resumen-cab"><h2 class="display">Resumen ronda '+(i+1)+' <span class="ok" aria-hidden="true">✓</span></h2>' +
     '<span class="resumen-amarillos">' + dadoMini(colorDe("a"), false) +
     'Amarillos <b class="display tnum'+(amarillos<0?" neg":"")+'">'+fmt(amarillos)+'</b></span></div>' +
+    (totalDados !== esperados
+      ? '<button type="button" class="resumen-alarma-conteo" data-accion="alarma" ' +
+        'data-alarma="conteo" aria-haspopup="dialog" ' +
+        'aria-label="Alarma: en la ronda '+esperados+' deberías tener '+esperados+
+        ' dados sin contar el rosa y llevas '+totalDados+'. Toca para ver la razón">' +
+        iconoAlarma(24) +
+        '<span class="txt">Dados apuntados: <b class="tnum">'+totalDados+" de "+esperados+
+        '</b>, sin contar el rosa</span><span class="mas" aria-hidden="true">›</span></button>'
+      : "") +
     '<ul class="resumen-colores">'+filas+'</ul>' +
     '<div class="resumen-totales">' +
       '<div><span>Total ronda</span><b class="display tnum'+(totalRondaResumen<0?" neg":"")+'">'+fmt(totalRondaResumen)+'</b></div>' +
       '<div class="partida"><span>Total partida</span><b class="display tnum'+(acumulado<0?" neg":"")+'">'+fmt(acumulado)+'</b></div>' +
-    '</div>' +
-    '<div class="resumen-botones">' +
-      '<button type="button" class="btn-editar display" data-accion="editar-resumen" ' +
-      'aria-label="Editar la ronda '+(i+1)+', volver a introducir la puntuación">✎ Editar</button>' +
-      '<button type="button" class="btn-seguir display" data-accion="seguir-resumen">' +
-      (i<9 ? "Ronda "+(i+2)+" →" : "Ver hoja completa →") + '</button>' +
-    '</div></div></section>';
+    '</div></section>';
 }
 
+/* La guía de la parte superior de la vista unificada, sobre el resumen:
+   los 3 pasos clicables y, del paso actual, título corto y la cifra
+   que hace falta —tu total al repartir el piadoso, cuántos blancos
+   tienes y tu total de amarillos al elegir dado nuevo—. El recuadro de
+   la cifra dice siempre «Total», con tamaño fijo, para que no cambie
+   al pasar de fase: qué total es lo dice el título del paso. La
+   explicación completa de cada fase va tras el «?». El dado va sin
+   número y no se enseñan caras: la única cifra es el total, para no
+   confundirla. */
+function datosFase() {
+  var i = hoja.rondaActual, r = rondaActual(), p = puntos(r);
+  var total = totalRonda(r);
+  var amarillos = p.a === null ? 0 : p.a;
+  var blancos = conteoDados(r, colorDe("f"));
+  if (faseGuiada === 0) return {
+    titulo: "Repartir el piadoso",
+    dadoHtml: dado(colorDe("g"), 12, 42, false, true),
+    cifraClase: " rosa",
+    cifraValor: total === null ? "0" : fmt(total),
+    cifraNeg: total !== null && total < 0,
+    detalle: [
+      "Di tu total de la ronda: <b>" + (total === null ? "0" : fmt(total)) +
+        "</b>. Comparad los totales de todos: <b>quienes tengan la menor " +
+        "puntuación de esta ronda se llevan el dado rosa, el piadoso</b>.",
+      "Cuando esté repartido, pulsa <b>Siguiente</b> para pasar a los dados blancos."
+    ]
+  };
+  if (faseGuiada === 1) return {
+    titulo: "Usar blancos",
+    dadoHtml: dado(colorDe("f"), 6, 42, false, true),
+    cifraClase: "",
+    cifraValor: String(blancos), cifraNeg: false,
+    detalle: [
+      "Intercambia un dado blanco por <b>cualquier dado de otro jugador, " +
+        "menos el dado piadoso (rosa)</b>: el piadoso no se puede robar.",
+      blancos === 0
+        ? "Tú no tienes ninguno apuntado en esta ronda. Cuando los demás " +
+          "hayan terminado —o si nadie quiere intercambiar—, pulsa <b>Siguiente</b>."
+        : "Tienes <b>" + blancos + (blancos === 1 ? " blanco" : " blancos") +
+          "</b> apuntado" + (blancos === 1 ? "" : "s") + " en esta ronda. " +
+          "Cuando todos hayan terminado —o si nadie quiere intercambiar—, " +
+          "pulsa <b>Siguiente</b>."
+    ]
+  };
+  return {
+    titulo: "Elegir dado nuevo",
+    dadoHtml: dado(colorDe("a"), 8, 42, false, true),
+    cifraClase: " amarillos",
+    cifraValor: fmt(amarillos), cifraNeg: amarillos < 0,
+    detalle: [
+      "Se sacan de la bolsa <b>tantos dados como jugadores haya, más uno</b> " +
+        "(nº de jugadores + 1).",
+      "Cada uno elige su dado nuevo <b>en orden por el total de amarillos</b> " +
+        "de esta ronda. Di el tuyo: <b>" + fmt(amarillos) + "</b>, para " +
+        "colocaros en ese orden.",
+      "Al terminar, pulsa <b>Siguiente</b> y empieza la ronda " + (i+2) + "."
+    ]
+  };
+}
+function htmlGuiaCompacta() {
+  var i = hoja.rondaActual, f = datosFase();
+  var etiquetas = ["1 · Piadoso", "2 · Blancos", "3 · Dado nuevo"];
+  var nombresPaso = ["repartir el dado piadoso",
+    "usar los dados blancos",
+    "elegir un dado nuevo"];
+  return '<section class="guia-compacta" aria-label="Guía de turno, ronda '+(i+1)+
+    ': '+f.titulo+'">' +
+    '<nav class="fase-pasos" aria-label="Pasos de la guía de turno">' + etiquetas.map(function(e, k){
+      var hecho = k !== faseGuiada && k <= faseMaxima;
+      return '<button type="button" class="'+(k===faseGuiada ? "activo" : hecho ? "hecho" : "")+
+        '" data-accion="fase-ir" data-k="'+k+'"'+
+        (k===faseGuiada ? ' aria-current="step"' : "")+
+        ' aria-label="Ir al paso '+(k+1)+' de 3: '+nombresPaso[k]+(hecho ? " (ya visitado)" : "")+'">'+
+        (hecho ? "✓ " : "")+e+'</button>';
+    }).join("") + '</nav>' +
+    '<div class="guia-fila">' +
+      '<div class="guia-dado" aria-hidden="true">'+f.dadoHtml+'</div>' +
+      '<div class="guia-info"><p class="guia-ronda">Ronda '+(i+1)+' · Paso '+(faseGuiada+1)+' de 3</p>' +
+      '<div class="guia-titulo"><h2 class="display">'+f.titulo+'</h2>' +
+      '<button type="button" class="btn-fase-detalle display" data-accion="fase-detalle" ' +
+      'aria-haspopup="dialog" aria-label="En qué consiste esta fase: '+f.titulo+'">?</button></div></div>' +
+      '<div class="guia-cifra'+f.cifraClase+'"><span>Total</span>' +
+      '<b class="display tnum'+(f.cifraNeg ? " neg" : "")+'">'+f.cifraValor+'</b></div>' +
+    '</div></section>';
+}
+/* Una sola vista tras confirmar: la guía arriba y el resumen debajo,
+   en una misma hoja de papel y un solo scroll. En la ronda 10 no hay
+   guía y el resumen ocupa la hoja entera. */
+function htmlVistaUnificada(total, acumulado) {
+  return '<div class="papel vista-unificada">' +
+    (faseGuiada !== null ? htmlGuiaCompacta() : "") +
+    htmlResumen(total, acumulado) + '</div>';
+}
+/* Los botones, siempre abajo en el dock, donde está el pulgar: Editar,
+   Atrás y Siguiente durante la guía; Editar y ver la hoja en la 10.
+   El contenido hace scroll por encima y nunca los tapa. */
+function htmlBotonesResumen() {
+  var i = hoja.rondaActual;
+  return '<div class="dock-wrap dock-botones">' +
+    '<button type="button" class="btn-editar-dock display" data-accion="editar-resumen" ' +
+    'aria-label="Editar la ronda '+(i+1)+', volver a introducir la puntuación">✎ Editar</button>' +
+    (faseGuiada !== null
+      ? '<button type="button" class="btn-atras display" data-accion="fase-atras" ' +
+        'aria-label="Volver al paso anterior de la guía">← Atrás</button>' +
+        '<button type="button" class="btn-confirmar display" data-accion="fase-siguiente" ' +
+        'aria-label="'+(faseGuiada === 2 ? "Terminar la guía y empezar la ronda "+(i+2)
+                                         : "Siguiente paso de la guía")+'">Siguiente →</button>'
+      : '<button type="button" class="btn-confirmar display" data-accion="seguir-resumen">' +
+        "Ver hoja completa →</button>") +
+    '</div>';
+}
+/* El detalle de la fase, en la misma hoja de papel que
+   el recordatorio: qué hay que hacer, con tu cifra dentro. */
+function htmlDetalleFase() {
+  if (!verDetalleFase || faseGuiada === null) return "";
+  var i = hoja.rondaActual, f = datosFase();
+  return '<div class="velo" id="velo-detalle-fase" role="dialog" aria-modal="true" ' +
+    'aria-label="En qué consiste esta fase: '+f.titulo+'">' +
+    '<div class="papel reglas-hoja">' +
+    '<div class="reglas-cab"><div><h2 class="display">'+f.titulo+'</h2>' +
+    '<p>Guía de turno · Ronda '+(i+1)+' de 10 · Paso '+(faseGuiada+1)+' de 3</p></div>' +
+    '<button type="button" class="reglas-cerrar display" data-accion="cerrar-fase-detalle" ' +
+    'aria-label="Cerrar el detalle de la fase">✕</button></div>' +
+    '<div class="fase-detalle-cuerpo">' +
+    f.detalle.map(function(parrafo){ return '<p>'+parrafo+'</p>'; }).join("") +
+    '</div></div></div>';
+}
+/* La razón de una alarma, reconstruida desde lo apuntado ahora mismo.
+   Siempre cierra igual: es un aviso y se puede seguir tal cual. */
+function datosAlarma() {
+  var i = hoja.rondaActual, r = rondaActual();
+  var cierre = "Es solo un aviso: <b>puedes seguir y confirmar igual</b>, " +
+    "o corregirlo si ha sido un dedazo. La hoja no te bloquea nada.";
+  if (alarmaAbierta === "conteo") {
+    var total = totalDadosSinRosa(r), esperados = i + 1;
+    var desglose = COLORES.filter(function(c){
+      return c.key !== "g" && conteoDados(r, c) > 0;
+    }).map(function(c){ return etiquetaDados(c, conteoDados(r, c)); }).join(", ");
+    var rosa = conteoDados(r, colorDe("g"));
+    var parrafos = [
+      "En la ronda <b>"+esperados+"</b> deberías tener <b>"+esperados+
+        (esperados === 1 ? " dado" : " dados")+"</b>, sin contar el rosa; " +
+        "llevas <b>"+total+"</b>." +
+        (desglose ? " Apuntado: "+desglose+"." : " Todavía no hay ninguno apuntado.") +
+        (rosa > 0
+          ? " El rosa ("+rosa+") no cuenta en este total: es el piadoso y va aparte."
+          : "")
+    ];
+    if (total > esperados) {
+      parrafos.push("Sobran <b>"+(total-esperados)+"</b>. Revisa si algún dado " +
+        "está apuntado dos veces, o si un color sin dados quedó con un 0: " +
+        "un 0 también cuenta como dado apuntado, y un color que no tienes " +
+        "se deja vacío.");
+    } else if (total < esperados) {
+      parrafos.push("Faltan <b>"+(esperados-total)+"</b> por apuntar. Recuerda " +
+        "escribir cada dado separado por <b>+</b> —4+8, no la suma ya hecha—: " +
+        "si escribes solo el total, la hoja cuenta un único dado.");
+    } else {
+      parrafos.push("Ahora ya cuadra: son los dados que tocan en esta ronda.");
+    }
+    parrafos.push(cierre);
+    return { titulo: "El nº de dados no cuadra", parrafos: parrafos };
+  }
+  var color = colorDe(alarmaAbierta.slice(5));
+  var imposibles = carasImposibles(r, color);
+  var max = MAX_CARA[color.key];
+  var parrafosCara = [];
+  if (imposibles.length) {
+    parrafosCara.push(
+      "Has apuntado " + imposibles.map(function(t){
+        return "un <b>"+fmt(t)+"</b>";
+      }).join(" y ") + " en "+color.nombre.toLowerCase()+". " +
+      "Un dado "+SINGULAR[color.key]+" no puede ser mayor de <b>"+max+"</b>" +
+      (color.key === "d" ? " en valor absoluto" : "") +
+      ": los "+color.nombre.toLowerCase()+" son "+etiquetasDados(color)+".");
+    parrafosCara.push("Si era la suma de varios dados, escríbelos uno a uno " +
+      "separados por <b>+</b>" + (color.key === "d" ? " o <b>−</b>" : "") +
+      ", como "+color.ejemplo+", y cada cara quedará dentro de lo posible.");
+  } else {
+    parrafosCara.push("Ahora ya cuadra: ninguna cara de "+
+      color.nombre.toLowerCase()+" pasa de "+max+".");
+  }
+  parrafosCara.push(cierre);
+  return { titulo: "Esa cara es imposible", parrafos: parrafosCara };
+}
+function htmlAlarma() {
+  if (!alarmaAbierta) return "";
+  var d = datosAlarma();
+  return '<div class="velo velo-alarma" id="velo-alarma" role="dialog" aria-modal="true" ' +
+    'aria-label="Alarma: '+d.titulo+'">' +
+    '<div class="papel reglas-hoja">' +
+    '<div class="reglas-cab"><div class="alarma-cab">' +
+    '<span class="icono" aria-hidden="true">'+iconoAlarma(40)+'</span>' +
+    '<div><h2 class="display">'+d.titulo+'</h2>' +
+    '<p>Ronda '+(hoja.rondaActual+1)+' de 10 · aviso, no bloqueo</p></div></div>' +
+    '<button type="button" class="reglas-cerrar display" data-accion="cerrar-alarma" ' +
+    'aria-label="Cerrar la alarma">✕</button></div>' +
+    '<div class="alarma-cuerpo">' +
+    d.parrafos.map(function(parrafo){ return '<p>'+parrafo+'</p>'; }).join("") +
+    '<button type="button" class="btn-alarma-ok display" data-accion="cerrar-alarma">Entendido, seguir</button>' +
+    '</div></div></div>';
+}
 function htmlReglas() {
   if (!verReglas) return "";
   return '<div class="velo" id="velo" role="dialog" aria-modal="true" aria-label="Cómo puntúa cada dado">' +
@@ -1629,20 +2310,20 @@ function render() {
   /* Cada cambio de la hoja (un dado, el jaspeado, confirmar, saltar de
      ronda) pasa por aquí, así que guardar al pintar lo cubre todo. */
   guardarPartida();
-  /* Cualquier repintado cancela el salto pendiente al resumen: quien lo
-     quiera lo reprograma tras pintar (una tecla, el jaspeado), así no
-     salta mientras se está haciendo otra cosa. La supresión de quien
-     está editando una ronda completa no se toca aquí: dura hasta que
-     confirma a mano o cambia de ronda o de vista, aunque al corregir
-     borre un color entero y lo vuelva a escribir. */
-  cancelarResumenAutomatico();
   var i = hoja.rondaActual;
   var totales = hoja.rondas.map(totalRonda);
   var acumulado = totales.reduce(function(s,t){ return s+(t||0); },0);
   var jugadas = totales.filter(function(t){ return t!==null; }).length;
   var total = totales[i];
+  /* En modo resumen, repintar no mueve el scroll: abrir o cerrar el
+     «?» deja la guía arriba y el resumen abajo, donde estaban. */
+  var scrollFase = faseGuiada !== null ? elScroll.scrollTop : null;
 
-  elContenido.innerHTML =
+  /* En modo resumen no va la cabecera ni la hoja de entrada: una sola
+     vista unificada —guía arriba, resumen debajo— en el scroll, y los
+     botones fijos abajo en el dock. */
+  var enResumen = resumen && vista === "ronda";
+  elContenido.innerHTML = (enResumen ? "" :
     '<header class="cabecera">' + panda() +
       '<div><h1 class="display">Panda Royale</h1><p>Hoja de puntuación · apunta tus dados y ella suma</p></div></header>' +
     '<div class="controles">' +
@@ -1655,14 +2336,15 @@ function render() {
     '<div class="estado"><span>' +
       (jugadas===0 ? "Partida nueva · 10 rondas"
                    : 'Acumulado <b class="acum-num display tnum'+(acumulado<0?" neg":"")+'">'+fmt(acumulado)+'</b> · '+jugadas+"/10 rondas") +
-    '</span><span>' + (guardadoDisponible ? "Guardada en este móvil ✓" : "Sin guardado en este navegador") + '</span></div>' +
-    (vista==="ronda" ? htmlRonda() : htmlHoja()) +
-    '<div class="nueva">' + (confirmandoNueva
-      ? '<div class="confirmar-nueva"><span>¿Borrar esta hoja y empezar de cero?</span>' +
-        '<button type="button" class="btn-borrar" data-accion="nueva-si">Sí, hoja nueva</button>' +
-        '<button type="button" class="btn-cancelar" data-accion="nueva-no">Cancelar</button></div>'
-      : '<button type="button" class="enlace" data-accion="nueva">Empezar partida nueva</button>') +
-    '</div>';
+    '</span><span>' + (guardadoDisponible ? "Guardada en este móvil ✓" : "Sin guardado en este navegador") + '</span></div>') +
+    (enResumen ? htmlVistaUnificada(total, acumulado)
+      : (vista==="ronda" ? htmlRonda() : htmlHoja()) +
+        '<div class="nueva">' + (confirmandoNueva
+          ? '<div class="confirmar-nueva"><span>¿Borrar esta hoja y empezar de cero?</span>' +
+            '<button type="button" class="btn-borrar" data-accion="nueva-si">Sí, hoja nueva</button>' +
+            '<button type="button" class="btn-cancelar" data-accion="nueva-no">Cancelar</button></div>'
+          : '<button type="button" class="enlace" data-accion="nueva">Empezar partida nueva</button>') +
+        '</div>');
 
   /* La barra aparece en cuanto hay un dado apuntado en la ronda; al
      aparecer empuja el dock hacia arriba, así que el campo abierto se
@@ -1671,10 +2353,10 @@ function render() {
   if (barraAhora && !barraVisible && campo) llevarCampoALaVista = true;
   barraVisible = barraAhora;
 
-  /* Abajo, acoplado en el flujo y sin tapar la hoja: la barra de dados
+  /* Abajo, acoplado en el flujo y sin tapar nada: la barra de dados
      jugados encima del teclado cuando hay un campo abierto, y siempre
-     Atrás / Confirmar. Al completarse la ronda (o al confirmar), el
-     resumen amplio reemplaza a la barra, al teclado y a esos botones. */
+     los botones —Atrás / Confirmar al introducir; Editar / Atrás /
+     Siguiente en la vista unificada—. */
   elDock.innerHTML = vista !== "ronda" ?
     '<div class="dock-wrap dock-exportar">' +
       '<button type="button" class="btn-exportar display" data-accion="exportar"'+(exportando?" disabled":"")+' aria-label="Exportar imagen del resumen para compartir en WhatsApp o Telegram">' +
@@ -1690,7 +2372,7 @@ function render() {
           'data-accion="ver-detalles" aria-label="Ver los detalles del error y de este navegador">Ver detalles</button></div>'
         : "") +
       '</div>' :
-    resumen ? htmlResumen(total, acumulado) :
+    resumen ? htmlBotonesResumen() :
     (barraAhora ? htmlBarra() : "") +
     (campo ? htmlTeclado() : "") +
     '<div class="dock-wrap dock-botones'+(campo?" con-teclado":"")+'">' +
@@ -1699,14 +2381,24 @@ function render() {
         "Confirmar ronda "+(i+1)+(total!==null?" · "+fmt(total):"") +
       '</button></div>';
 
-  elModal.innerHTML = (imagenLista ? htmlImagen() : htmlReglas()) + htmlDetalles();
+  elModal.innerHTML = (imagenLista && imagenVisible ? htmlImagen()
+                     : verDetalleFase && faseGuiada !== null ? htmlDetalleFase()
+                     : htmlReglas()) + htmlDetalles() + htmlAlarma();
+  if (scrollFase !== null) elScroll.scrollTop = scrollFase;
+  /* Si esta pantalla es un paso nuevo, queda en el historial para que
+     el atrás del móvil vuelva a la anterior en vez de cerrar la hoja */
+  programarSyncHistorial();
 
   /* El campo activo conserva el foco y, al abrirse o al pasar al
      siguiente, se trae al tercio superior de la zona de scroll: se ven su
      nombre, lo escrito y lo que va debajo. El cursor hay que recolocarlo
      a mano tras enfocar: el input es nuevo en cada repintado y el
      navegador lo dibuja al principio, aunque se escriba al final. */
-  if (campo && vista==="ronda") {
+  if (alarmaAbierta) {
+    /* Con la alarma abierta el foco va a su botón, no al campo de debajo */
+    var ok = elModal.querySelector(".btn-alarma-ok");
+    if (ok) ok.focus({ preventScroll:true });
+  } else if (campo && vista==="ronda") {
     var el = elContenido.querySelector('[data-campo="'+campo+'"]');
     if (el) {
       el.focus({ preventScroll:true });
@@ -2276,9 +2968,11 @@ function exportarImagen() {
     }
     exportando = false;
     ultimoIntento = null; verDetalles = false;
+    if (imagenLista) URL.revokeObjectURL(imagenLista.url);
     imagenLista = { url: url, descarga: descarga, blob: blob, archivo: archivo,
       fichero: fichero, generacion: generacion,
       datos: datos, aviso: "", avisoBien: false };
+    imagenVisible = true;
     render();
   }
   if (lienzo.toBlob) {
@@ -2532,10 +3226,48 @@ function copiarDetalles() {
   }
   respaldo(null);
 }
+/* Cerrar un diálogo consume su paso del historial, igual que el atrás
+   del móvil: se vuelve a la pantalla de debajo y el siguiente atrás
+   sigue retrocediendo, sin reabrir el diálogo. Solo si no queda paso
+   que consumir (o el navegador no deja tocar el historial) se cierra
+   a mano, corrigiendo el paso actual. La imagen no se tira al
+   cerrarla: con Adelante se puede volver a ella, y su URL se revoca
+   al generar la siguiente. */
 function cerrarImagen() {
-  if (imagenLista) URL.revokeObjectURL(imagenLista.url);
-  imagenLista = null;
+  if (retrocederHistorial()) return;
+  imagenVisible = false;
   verDetalles = false;
+  modoHistorial = "replace";
+  render();
+}
+function cerrarDetalles() {
+  if (retrocederHistorial()) return;
+  verDetalles = false;
+  modoHistorial = "replace";
+  render();
+}
+function cerrarReglas() {
+  if (retrocederHistorial()) return;
+  verReglas = false;
+  modoHistorial = "replace";
+  render();
+}
+function cerrarDetalleFase() {
+  if (retrocederHistorial()) return;
+  verDetalleFase = false;
+  modoHistorial = "replace";
+  render();
+}
+function cerrarAlarma() {
+  if (retrocederHistorial()) return;
+  alarmaAbierta = null;
+  modoHistorial = "replace";
+  render();
+}
+function cancelarNueva() {
+  if (retrocederHistorial()) return;
+  confirmandoNueva = false;
+  modoHistorial = "replace";
   render();
 }
 /* La tipografía se precarga para que el canvas no tenga que esperarla al
@@ -2548,17 +3280,20 @@ if (document.fonts && document.fonts.load) {
 
 /* ── Interacción ────────────────────────────────────────────────────── */
 document.addEventListener("click", function(e){
-  if (e.target.id === "velo") { verReglas = false; render(); mostrarResumenAutomatico(); return; }
+  /* El paso actual queda asentado antes de navegar a otro, aunque el
+     toque llegue en el mismo turno que el repintado que lo creó */
+  sincronizarHistorial();
+  if (e.target.id === "velo") { cerrarReglas(); return; }
+  if (e.target.id === "velo-detalle-fase") { cerrarDetalleFase(); return; }
   if (e.target.id === "velo-imagen") { cerrarImagen(); return; }
-  if (e.target.id === "velo-detalles") { verDetalles = false; render(); return; }
+  if (e.target.id === "velo-detalles") { cerrarDetalles(); return; }
+  if (e.target.id === "velo-alarma") { cerrarAlarma(); return; }
 
   var teclaEl = e.target.closest("[data-tecla]");
   if (teclaEl && campo) {
     recogerCursor();
     editarCampo(teclaEl.getAttribute("data-tecla"));
     render();
-    /* Si esa tecla ha completado la ronda, el resumen salta solo */
-    programarResumenAutomatico();
     return;
   }
 
@@ -2572,9 +3307,6 @@ document.addEventListener("click", function(e){
       var posNombre = marcado ? e.target.selectionStart
                               : indiceDesdeToque(e.target, e.clientX);
       var finNombre = marcado ? e.target.selectionEnd : posNombre;
-      /* Irse al nombre con la ronda completa es dejar la entrada: que el
-         resumen no salte mientras se escribe el nombre */
-      if (rondaCompleta(rondaActual())) resumenSuprimido = true;
       campo = null; cursorCampo = null; cursorFinCampo = null; render();
       var n = document.getElementById("nombre");
       if (n) { n.focus();
@@ -2583,11 +3315,6 @@ document.addEventListener("click", function(e){
     }
     var campoEl = e.target.closest("[data-campo]");
     if (campoEl) {
-      /* Tocar un campo de una ronda completa es ir a editarla */
-      if (rondaCompleta(rondaActual())) {
-        resumenSuprimido = true;
-        cancelarResumenAutomatico();
-      }
       var c = campoEl.getAttribute("data-campo");
       if (campoEl.selectionStart !== campoEl.selectionEnd) {
         /* Arrastraste o doble toque: el trozo marcado se queda marcado */
@@ -2607,7 +3334,7 @@ document.addEventListener("click", function(e){
     return;
   }
   var accion = el.getAttribute("data-accion");
-  if (accion==="vista") { campo=null; resumen=false; campoAntesResumen=null; resumenSuprimido=false; exportEstado=""; exportBien=false; vista=el.getAttribute("data-v"); render(); irArriba(); mostrarResumenAutomatico(); }
+  if (accion==="vista") { campo=null; resumen=false; faseGuiada=null; verDetalleFase=false; alarmaAbierta=null; campoAntesResumen=null; exportEstado=""; exportBien=false; vista=el.getAttribute("data-v"); render(); irArriba(); }
   else if (accion==="exportar") exportarImagen();
   else if (accion==="compartir-imagen") compartirImagen();
   /* Sin preventDefault: la descarga la hace el propio enlace */
@@ -2616,41 +3343,41 @@ document.addEventListener("click", function(e){
   else if (accion==="copiar-imagen") copiarImagen();
   else if (accion==="cerrar-imagen") cerrarImagen();
   else if (accion==="ver-detalles") { if (ultimoIntento) { verDetalles=true; render(); } }
-  else if (accion==="cerrar-detalles") { verDetalles=false; render(); }
+  else if (accion==="cerrar-detalles") cerrarDetalles();
   else if (accion==="copiar-detalles") copiarDetalles();
   else if (accion==="reglas") { campo=null; verReglas=true; render(); }
-  else if (accion==="cerrar-reglas") { verReglas=false; render(); mostrarResumenAutomatico(); }
+  else if (accion==="cerrar-reglas") cerrarReglas();
+  else if (accion==="fase-siguiente") siguienteFase();
+  else if (accion==="fase-ir") irAFase(Number(el.getAttribute("data-k")));
+  else if (accion==="fase-atras") retrocederFase();
+  else if (accion==="alarma") { alarmaAbierta = el.getAttribute("data-alarma"); render(); }
+  else if (accion==="cerrar-alarma") cerrarAlarma();
+  else if (accion==="fase-detalle") { verDetalleFase = true; render(); }
+  else if (accion==="cerrar-fase-detalle") cerrarDetalleFase();
   else if (accion==="ir") irA(Number(el.getAttribute("data-j")));
   else if (accion==="atras") irA(hoja.rondaActual-1);
   else if (accion==="confirmar") confirmar();
   else if (accion==="editar-resumen") editarResumen();
   else if (accion==="seguir-resumen") seguirResumen();
   else if (accion==="siguiente") siguienteCampo();
-  else if (accion==="cerrar-teclado") {
-    /* Cerrar el teclado con la ronda completa muestra el resumen */
-    if (!resumenSuprimido && rondaCompleta(rondaActual())) mostrarResumenAutomatico();
-    else { campo=null; render(); }
-  }
+  else if (accion==="cerrar-teclado") { campo=null; render(); }
   else if (accion==="jaspeado") {
     recogerCursor();
-    /* Marcar el jaspeado desde el resumen vuelve a él con los puntos
-       nuevos; editando una ronda completa, no salta */
-    var estabaEnResumen = resumen;
-    if (resumen) resumenSuprimido=false;
-    resumen=false; campoAntesResumen=null;
     var r=rondaActual(); r.jaspeado=!r.jaspeado; render();
-    if (estabaEnResumen) mostrarResumenAutomatico();
-    else programarResumenAutomatico();
   }
   else if (accion==="nueva") { confirmandoNueva=true; render(); }
-  else if (accion==="nueva-no") { confirmandoNueva=false; render(); }
+  else if (accion==="nueva-no") cancelarNueva();
   else if (accion==="nueva-si") {
     /* Partida nueva limpia también lo guardado: al recargar no resucita
        la anterior. El render guarda ya solo la hoja en blanco, con el
-       nombre que se conserva como hasta ahora. */
-    campo=null; resumen=false; campoAntesResumen=null; resumenSuprimido=false;
+       nombre que se conserva como hasta ahora. En el historial es el
+       primer paso de una partida nueva: los pasos de la anterior
+       quedan caducados y atrás los salta para salir de la hoja. */
+    campo=null; resumen=false; faseGuiada=null; verDetalleFase=false; alarmaAbierta=null;
+    campoAntesResumen=null;
     borrarGuardado(); hoja=hojaNueva(hoja.nombre);
     confirmandoNueva=false; vista="ronda";
+    histEpoca += 1; histProf = -1; forzarPasoHistorial = true;
     render(); irArriba();
   }
 });
@@ -2708,7 +3435,13 @@ document.addEventListener("focusin", function(e){
 
 document.addEventListener("input", function(e){
   /* El nombre no repinta la hoja mientras escribes, así que se guarda aquí */
-  if (e.target.id === "nombre") { hoja.nombre = e.target.value; guardarPartida(); }
+  if (e.target.id === "nombre") {
+    hoja.nombre = e.target.value; guardarPartida();
+    /* Sin repintar (se perdería el cursor): el pulso de «pendiente» de
+       la hoja completa se apaga al escribir y vuelve si se borra */
+    if (vista === "hoja" && e.target.parentNode && e.target.parentNode.classList)
+      e.target.parentNode.classList.toggle("pendiente", !e.target.value.trim());
+  }
 });
 
 /* Por si el móvil mata la pestaña al cambiar de app, un último guardado */
@@ -2721,36 +3454,33 @@ document.addEventListener("visibilitychange", function(){
    propio teclado encima del de dados; en un ordenador, el teclado de
    verdad sigue escribiendo en ellos por esta vía. */
 document.addEventListener("keydown", function(e){
-  if (e.key === "Escape" && verDetalles) { verDetalles=false; render(); return; }
-  if (e.key === "Escape" && imagenLista) { cerrarImagen(); return; }
-  if (e.key === "Escape" && verReglas) { verReglas=false; render(); mostrarResumenAutomatico(); return; }
+  if (e.key === "Escape" && alarmaAbierta) { cerrarAlarma(); return; }
+  /* Con la alarma abierta no se escribe en el campo de debajo */
+  if (alarmaAbierta) return;
+  if (e.key === "Escape" && verDetalles) { cerrarDetalles(); return; }
+  if (e.key === "Escape" && imagenLista && imagenVisible) { cerrarImagen(); return; }
+  if (e.key === "Escape" && verReglas) { cerrarReglas(); return; }
+  if (e.key === "Escape" && verDetalleFase) { cerrarDetalleFase(); return; }
   var c = e.target.getAttribute && e.target.getAttribute("data-campo");
   if (!c) return;
   if (e.key==="Enter") { e.preventDefault(); siguienteCampo(); }
-  else if (e.key==="Escape") {
-    if (!resumenSuprimido && rondaCompleta(rondaActual())) mostrarResumenAutomatico();
-    else { campo=null; render(); }
-  }
+  else if (e.key==="Escape") { campo=null; render(); }
   else if (e.key==="Backspace" || e.key==="Delete") {
     e.preventDefault();
     cursorCampo = typeof e.target.selectionStart === "number" ? e.target.selectionStart : null;
     cursorFinCampo = typeof e.target.selectionEnd === "number" ? e.target.selectionEnd : null;
     editarCampo(e.key==="Delete" ? "borrar-adelante" : "borrar");
     render();
-    programarResumenAutomatico();
   } else if (/^[0-9+\-]$/.test(e.key)) {
     e.preventDefault();
     cursorCampo = typeof e.target.selectionStart === "number" ? e.target.selectionStart : null;
     cursorFinCampo = typeof e.target.selectionEnd === "number" ? e.target.selectionEnd : null;
     editarCampo(e.key);
     render();
-    programarResumenAutomatico();
   }
 });
 
 render();
-/* Al volver a una partida guardada con la ronda completa, su resumen */
-mostrarResumenAutomatico();
 </script>
 </body>
 </html>
