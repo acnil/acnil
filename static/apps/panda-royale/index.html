@@ -74,11 +74,11 @@
   .casilla:focus { outline: none; }
 
   /* Cabecera y controles sobre el bambú */
-  .cabecera { display: flex; align-items: center; gap: 10px; padding: 2px 2px 12px; }
+  .cabecera { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 2px 2px 12px; }
+  .cabecera-titulo { flex: 1; min-width: 0; }
   .cabecera h1 {
     margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -.01em; line-height: 1.05; color: #f4ecd8;
   }
-  .cabecera p { margin: 1px 0 0; font-size: 12px; color: #9aa78c; }
   .controles { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .tabs { display: flex; background: rgba(0,0,0,.35); padding: 4px; border-radius: 999px; }
   .tabs button {
@@ -119,10 +119,6 @@
   }
   .hoja-cab h2 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; }
   .hoja-cab h2 .de { margin-left: 8px; font-size: 16px; font-weight: 600; color: #6e675a; }
-  .confirmada {
-    margin: 2px 0 0; font-size: 12px; font-weight: 600; letter-spacing: .04em;
-    text-transform: uppercase; color: #2e5a3c;
-  }
   .nombre { width: 128px; flex-shrink: 0; display: block; }
   .nombre span {
     display: block; font-size: 10px; font-weight: 600; letter-spacing: .12em;
@@ -161,24 +157,41 @@
       box-shadow: 0 0 0 3px rgba(217,119,6,.85), 0 0 0 6px rgba(242,194,48,.3);
     }
   }
-  .ayuda-fila { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-top: 10px; }
-  .ayuda-fila p { margin: 0; font-size: 12px; color: #6e675a; }
-  .ayuda-fila .mas { font-weight: 700; color: #26241d; }
+  .ayuda-fila { display: flex; align-items: baseline; justify-content: flex-end; gap: 12px; padding-top: 10px; }
   .ayuda-fila .puntos-lab {
-    flex-shrink: 0; font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+    margin: 0; flex-shrink: 0; font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
   }
 
   ul.colores, ul.reglas { list-style: none; margin: 0; padding: 0; }
   ul.colores li { border-bottom: 1px solid #d8cdb2; padding: 10px 0; }
   ul.colores li:last-child { border-bottom: 0; }
-  .color-cab { display: flex; align-items: center; gap: 12px; }
+  .color-cab { display: flex; align-items: center; gap: 10px; }
   .dados { display: flex; flex-shrink: 0; align-items: center; }
   .dados svg + svg { margin-left: -6px; }
   .color-info { min-width: 0; flex: 1; }
-  .color-info .titulo { margin: 0; font-weight: 700; line-height: 1.2; font-size: 16px; }
-  .color-info .letra { margin-right: 6px; color: #6e675a; }
-  .color-info .caras { margin-left: 8px; font-size: 12px; font-weight: 600; white-space: nowrap; color: #6e675a; }
-  .color-info .regla { margin: 0; font-size: 12px; line-height: 1.35; color: #6e675a; }
+  /* El nombre encoge un poco con el ancho para que nombre, caras e
+     icono quepan en una línea también en los azules, con tres dados */
+  .color-info .titulo { margin: 0; font-weight: 700; line-height: 1.2; font-size: clamp(14.5px, 3.9vw, 16px); }
+  .color-info .letra { margin-right: 5px; color: #6e675a; }
+  .color-info .caras { margin-left: 6px; font-size: 11.5px; font-weight: 600; white-space: nowrap; color: #6e675a; }
+  /* Recordatorio de cómo puntúa cada color, sin texto largo: una
+     pastilla con el símbolo junto al nombre, en la entrada y en el
+     resumen. Al tocarla se abre «¿Cómo puntúa?» en ese color. La
+     zona de toque se extiende un poco más allá de lo visible. */
+  .icono-puntuacion {
+    position: relative; display: inline-flex; align-items: center; justify-content: center;
+    min-width: 28px; min-height: 26px; margin-left: 7px; padding: 2px 7px;
+    border: 1.5px solid; border-radius: 999px;
+    font-size: 12.5px; font-weight: 800; line-height: 1; white-space: nowrap; vertical-align: middle;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .icono-puntuacion::after { content: ""; position: absolute; inset: -7px -4px; }
+  .icono-puntuacion:active { filter: brightness(.93); }
+  .icono-puntuacion:focus-visible { outline: 2px solid #2e5a3c; outline-offset: 2px; }
+  .resumen-info .icono-puntuacion {
+    flex-shrink: 0; align-self: center; min-width: 26px; min-height: 24px;
+    margin-left: 0; padding: 2px 6px; font-size: 11.5px;
+  }
   .pts { flex-shrink: 0; text-align: right; font-size: 24px; font-weight: 800; }
   .pts.vacio { color: #cdbf9c; }
   .neg { color: #ab3325; }
@@ -212,12 +225,9 @@
   .jaspeado .txt { min-width: 0; }
   .jaspeado .txt b { display: block; line-height: 1.2; font-size: 16px; }
   .jaspeado.marcado .txt b { color: #2c5f92; }
-  .jaspeado .txt small { display: block; font-size: 12px; color: #6e675a; }
   .jaspeado .x2 { margin-left: auto; flex-shrink: 0; font-size: 18px; font-weight: 800; color: #cdbf9c; }
   .jaspeado.marcado .x2 { color: #2c5f92; }
 
-  .rojos-nota { margin: 6px 0 0; font-size: 12px; color: #6e675a; }
-  .rojos-nota b { color: #ab3325; }
   .rojos-fila { margin-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
   .rojos-fila label { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: #6e675a; }
   .rojos-n {
@@ -275,7 +285,6 @@
   tbody td.vacio { color: #cdbf9c; }
   tbody td.suma { padding-right: 0; text-align: right; font-size: 18px; font-weight: 800; }
   tbody td .mini-x2 { vertical-align: super; font-size: 9px; color: #2c5f92; }
-  .tabla-nota { margin: 8px 0 0; font-size: 12px; color: #6e675a; }
   tbody td.lider-col { background: rgba(242,194,48,.32); }
 
   /* Estadísticas al final de la partida: puntos de cada color en las
@@ -316,14 +325,21 @@
   .estadistica-pts { font-size: 22px; font-weight: 800; }
   .estadistica-pts.neg { color: #ab3325; }
 
-  /* Partida nueva */
-  .nueva { margin-top: 20px; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 8px; }
+  /* Partida nueva: arriba, en la cabecera junto al título, visible sin
+     bajar hasta el final de la hoja. Al pedir confirmación, la pregunta
+     y sus botones ocupan una fila entera de la cabecera, también arriba,
+     donde se acaba de tocar. */
+  .nueva { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 8px; }
   .nueva .enlace {
-    border-radius: 999px; padding: 8px 16px; min-height: 36px; font-size: 14px; font-weight: 500; color: #9aa78c;
-    text-decoration: underline; text-decoration-color: rgba(154,167,140,.5); text-underline-offset: 4px;
+    border: 1px solid rgba(201,210,186,.4); border-radius: 999px;
+    padding: 8px 14px; min-height: 44px; max-width: 132px;
+    font-size: 13px; font-weight: 600; line-height: 1.15; color: #e8ecdc;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
   }
+  .nueva .enlace:active { background: rgba(201,210,186,.16); }
+  .nueva.confirmando { flex-basis: 100%; margin-left: 0; justify-content: flex-start; }
   .nueva .confirmar-nueva {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; font-size: 14px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px; font-size: 14px;
   }
   .nueva .confirmar-nueva span { color: #e8ecdc; }
   .btn-borrar { border-radius: 999px; background: #d8493b; padding: 8px 16px; min-height: 36px; font-weight: 600; color: #fff; }
@@ -387,19 +403,55 @@
   .siguiente:active { transform: translateY(1px); }
   @media (min-width: 640px) { .tecla, .siguiente { height: 48px; } }
 
-  .dock-botones { display: flex; align-items: center; gap: 8px; padding-top: 10px; padding-bottom: 10px; }
+  /* Abajo del todo va la zona que se toca con el pulgar. Texto y
+     relleno escalan con el ancho para que Editar / Atrás / Siguiente
+     quepan en una línea, alineados, también en pantallas estrechas. */
+  .dock-botones {
+    display: flex; align-items: stretch; gap: clamp(6px, 2vw, 8px);
+    padding-top: 10px; padding-bottom: 10px;
+  }
   .btn-atras {
     flex-shrink: 0; height: 52px; border-radius: 999px; border: 1px solid rgba(201,210,186,.4);
-    padding: 0 18px; font-size: 16px; font-weight: 700; color: #e8ecdc; white-space: nowrap;
+    padding: 0 clamp(10px, 3.8vw, 18px);
+    font-size: clamp(13.5px, 4.3vw, 16px); font-weight: 700; color: #e8ecdc; white-space: nowrap;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
   }
   .btn-atras:disabled { opacity: .3; }
   .btn-confirmar {
-    flex: 1; min-width: 0; height: 52px; border-radius: 999px; background: #f2c230; padding: 0 12px;
-    font-size: 17px; font-weight: 800; color: #3a2c00; box-shadow: 0 4px 14px rgba(242,194,48,.35);
+    flex: 1; min-width: 0; height: 52px; border-radius: 999px; background: #f2c230;
+    padding: 0 clamp(8px, 3vw, 12px);
+    font-size: clamp(14px, 4.6vw, 17px); font-weight: 800; color: #3a2c00; box-shadow: 0 4px 14px rgba(242,194,48,.35);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
   }
   .btn-confirmar:active { transform: translateY(1px); }
   .con-teclado .btn-atras, .con-teclado .btn-confirmar { height: 44px; }
+  /* Si faltan dados, el aviso va en el propio botón de confirmar, antes
+     de confirmar, pero en compacto: una insignia pequeña («⚠ falta 1»)
+     montada sobre la esquina superior del botón, como un distintivo.
+     Confirmar conserva su altura y su ancho normales —sin franja que
+     lo engorde— y el pulgar, que cae en el centro, confirma como
+     siempre sin que el aviso bloquee nada. Tocar la insignia abre solo
+     la razón; su zona de toque se extiende un poco más allá de lo
+     visible para acertar sin apuntar. */
+  .confirmar-con-aviso { flex: 1; min-width: 0; position: relative; display: flex; }
+  .confirmar-aviso {
+    position: absolute; top: 0; right: 14px; transform: translateY(-50%);
+    display: flex; align-items: center; gap: 4px;
+    height: 26px; padding: 0 10px; border-radius: 999px;
+    background: #3a2c00; color: #f2d98c;
+    box-shadow: 0 0 0 2px #171a15, 0 2px 6px rgba(0,0,0,.4);
+    font-size: 12.5px; font-weight: 800; line-height: 1; white-space: nowrap;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .confirmar-aviso::after { content: ""; position: absolute; inset: -8px -4px; }
+  .confirmar-aviso:active { background: #57430a; }
+  .confirmar-con-aviso .btn-confirmar:focus-visible {
+    outline: none; box-shadow: inset 0 0 0 3px #26241d, 0 4px 14px rgba(242,194,48,.35);
+  }
+  .confirmar-aviso:focus-visible {
+    outline: none; box-shadow: 0 0 0 2px #171a15, inset 0 0 0 2px #f2c230;
+  }
 
   /* Barra de resumen en vivo: acoplada en el dock, encima del teclado de
      dados, para que nunca la tape. La hoja hace scroll por encima de
@@ -423,54 +475,107 @@
   .mini-mas { margin-left: 3px; font-size: 12px; font-weight: 800; color: #e8ecdc; }
   .mini-x2 { margin-left: 3px; font-size: 10px; font-weight: 800; color: #a9ccec; }
 
-  /* Vista unificada tras confirmar: una sola hoja de papel con la guía
-     arriba y el resumen debajo, en el scroll normal. Nada de popup ni
-     de dock que tape la guía: abajo solo queda la barra de botones. */
-  .vista-unificada { margin-top: 2px; padding: 16px 16px 18px; }
+  /* Modo ver, en el mismo sitio que el modo editar: la cabecera y el
+     selector de rondas se quedan donde están y solo cambia el papel
+     de debajo —donde iban los campos A–G va la guía compacta arriba
+     y el resumen debajo—, con el mismo margen que la hoja de entrada
+     para que el papel no salte al cambiar de modo. Nada de pantalla
+     completa que oculte los números de ronda: abajo, en el dock,
+     quedan Editar / Atrás / Siguiente donde iban el teclado y
+     Confirmar. */
+  /* Todo el papel escala con el ancho de la pantalla (clamp con vw,
+     con suelo y techo): en un móvil estrecho el texto y las columnas
+     encogen en proporción y nada salta de línea ni se desalinea; en
+     pantalla ancha se queda en los tamaños de siempre, porque el
+     papel tiene ancho máximo. */
+  .vista-unificada { margin-top: 12px; padding: 16px clamp(12px, 4.2vw, 16px) 18px; }
   .resumen-unificado { margin-top: 16px; border-top: 2px solid rgba(38,36,29,.7); padding-top: 14px; }
   .vista-unificada > .resumen-unificado:first-child { margin-top: 0; border-top: 0; padding-top: 0; }
-  .resumen-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .resumen-cab h2 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
+  /* Título y pastilla en la misma línea siempre: ambos encogen con el
+     ancho, el título no envuelve (el ✓ nunca cae debajo) y, en el
+     caso extremo, quien cede es la pastilla, no el título. */
+  .resumen-cab {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: clamp(6px, 2vw, 10px); min-width: 0;
+  }
+  .resumen-cab h2 {
+    margin: 0; flex: 1 1 auto; min-width: 0; white-space: nowrap; line-height: 1.15;
+    font-size: clamp(12.5px, 4.5vw, 20px); font-weight: 800; letter-spacing: -.01em;
+  }
   .resumen-cab h2 .ok { color: #2e5a3c; }
   .resumen-amarillos {
-    display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+    display: inline-flex; align-items: center; gap: clamp(4px, 1.4vw, 6px);
+    flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; line-height: 1.2;
     border: 1.5px solid #c99a12; background: rgba(242,194,48,.18);
-    border-radius: 999px; padding: 4px 11px 4px 7px; font-size: 13px; color: #6e5a00;
+    border-radius: 999px; padding: 4px clamp(7px, 2.6vw, 11px) 4px clamp(5px, 1.8vw, 7px);
+    font-size: clamp(10px, 3.1vw, 13px); color: #6e5a00;
   }
-  .resumen-amarillos b { font-size: 16px; font-weight: 800; color: #8a6508; }
+  .resumen-amarillos svg {
+    width: clamp(14px, 4.5vw, 17px); height: auto; flex-shrink: 0;
+  }
+  .resumen-amarillos b {
+    flex-shrink: 0; font-size: clamp(12px, 3.8vw, 16px); font-weight: 800; color: #8a6508;
+  }
   .resumen-amarillos b.neg { color: #ab3325; }
   ul.resumen-colores { list-style: none; margin: 6px 0 0; padding: 0; }
   .resumen-colores li {
-    display: flex; align-items: center; gap: 10px; padding: 6px 0;
+    display: flex; align-items: center; gap: clamp(6px, 2.2vw, 10px); padding: 6px 0;
     border-bottom: 1px solid #d8cdb2;
   }
   .resumen-colores li:last-child { border-bottom: 0; }
   .resumen-colores li.vacio { opacity: .45; }
-  .resumen-dados { flex: 0 0 60px; display: flex; align-items: center; }
-  .resumen-info { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; }
-  .resumen-nombre { flex: 0 0 102px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  /* Columnas con ancho proporcional: dados, nombre y puntos ocupan
+     siempre la misma fracción, así las filas quedan alineadas entre
+     sí y los valores conservan sitio para «6+6 · jaspeado ×2». */
+  .resumen-dados { flex: 0 0 clamp(44px, 14vw, 64px); display: flex; align-items: center; min-width: 0; }
+  .resumen-dados svg { width: clamp(12px, 3.6vw, 17px); height: auto; }
+  .resumen-dados .mini-grupo svg + svg { margin-left: clamp(-7px, -1.7vw, -4.5px); }
+  .resumen-dados .mini-x2, .resumen-dados .mini-mas { font-size: clamp(9px, 2.6vw, 12px); }
+  .resumen-info {
+    flex: 1; min-width: 0; display: flex; align-items: baseline; gap: clamp(5px, 1.8vw, 8px);
+  }
+  .resumen-nombre {
+    flex: 0 0 clamp(70px, 23vw, 102px); white-space: nowrap;
+    font-size: clamp(10px, 3.15vw, 13px); font-weight: 700; line-height: 1.25;
+  }
+  /* Sin puntos suspensivos que corten una palabra a medias: si aun
+     encogiendo no cabe en una línea, envuelve limpio a la siguiente. */
   .resumen-valores {
-    flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    font-size: 14px; font-weight: 600; color: #6e675a;
+    flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.3;
+    font-size: clamp(11px, 3.4vw, 14px); font-weight: 600; color: #6e675a;
   }
-  .resumen-pts { flex: 0 0 46px; text-align: right; font-size: 18px; font-weight: 800; }
+  .resumen-pts {
+    flex: 0 0 clamp(36px, 11vw, 46px); text-align: right; white-space: nowrap; line-height: 1.1;
+    font-size: clamp(14.5px, 4.6vw, 18px); font-weight: 800;
+  }
   .resumen-pts.neg { color: #ab3325; }
-  @media (max-width: 380px) {
-    .resumen-nombre { flex-basis: 92px; font-size: 12.5px; }
-    .resumen-valores { font-size: 13px; }
-    .resumen-dados { flex-basis: 54px; }
+  /* Los dos totales, en rejilla de dos columnas iguales y estirados a
+     la misma altura: etiqueta y número centrados en vertical en
+     ambos, con el mismo tamaño, así ninguna cifra ni etiqueta sube o
+     baja según el texto o el número de dígitos. La etiqueta va
+     siempre en dos líneas («Total» / «ronda» y «Total» / «partida»)
+     para que los dos recuadros sean idénticos en cualquier pantalla. */
+  .resumen-totales {
+    display: grid; grid-template-columns: 1fr 1fr; align-items: stretch;
+    gap: clamp(6px, 2.2vw, 8px); margin-top: 12px;
   }
-  .resumen-totales { display: flex; gap: 8px; margin-top: 12px; }
   .resumen-totales > div {
-    flex: 1; min-width: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
-    border: 1.5px solid #b9ad8f; border-radius: 12px; padding: 8px 12px;
+    min-width: 0; min-height: clamp(56px, 15.5vw, 64px);
+    display: flex; align-items: center; justify-content: space-between; gap: clamp(6px, 2vw, 10px);
+    border: 1.5px solid #b9ad8f; border-radius: 12px;
+    padding: clamp(7px, 2.2vw, 9px) clamp(9px, 3vw, 12px);
     background: rgba(255,253,245,.6);
   }
   .resumen-totales .partida { border-color: #c99a12; background: rgba(242,194,48,.18); }
   .resumen-totales span {
-    font-size: 10px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: #6e675a;
+    flex: 0 0 auto; width: min-content; line-height: 1.3;
+    font-size: clamp(9px, 2.6vw, 10.5px); font-weight: 700; letter-spacing: .07em;
+    text-transform: uppercase; color: #6e675a;
   }
-  .resumen-totales b { font-size: 29px; line-height: 1; font-weight: 800; }
+  .resumen-totales b {
+    flex-shrink: 0; white-space: nowrap; text-align: right;
+    font-size: clamp(23px, 7vw, 29px); line-height: 1; font-weight: 800;
+  }
   .resumen-totales .partida b { color: #8a6508; }
   .resumen-totales b.neg, .resumen-totales .partida b.neg { color: #ab3325; }
 
@@ -511,8 +616,6 @@
     border-radius: 10px; background: #1c1f1a;
     -webkit-touch-callout: default; user-select: auto;
   }
-  .imagen-ayuda { margin: 10px 0 0; font-size: 13px; line-height: 1.5; color: #b7c2a4; }
-  .imagen-ayuda strong { color: #e8ecdc; }
   /* Varias vías de salida, porque cada navegador bloquea una distinta:
      compartir, descargar, abrir en pestaña nueva y copiar */
   .imagen-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
@@ -603,63 +706,70 @@
   .detalles-aviso { margin: 8px 0 0; text-align: center; font-size: 13px; line-height: 1.5; color: #b7c2a4; }
   .detalles-aviso.bien { color: #a8d08d; font-weight: 600; }
 
-  /* Guía de turno, parte superior de la vista unificada: los 3 pasos
+  /* Guía de turno, parte superior del papel en modo ver: los 3 pasos
      clicables en una fila y, del paso actual, título corto y la cifra
      que hace falta. Los botones no van aquí: están siempre abajo, en
      el dock, donde está el pulgar. El dado va sin número. */
-  .fase-pasos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  /* Los tres pasos, en columnas iguales y con el texto escalando con
+     el ancho: ninguna etiqueta empuja a las demás ni se sale. */
+  .fase-pasos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(4px, 1.6vw, 6px); }
   .fase-pasos button {
-    border: 1.5px solid #b9ad8f; border-radius: 999px; padding: 6px 4px; min-height: 38px;
-    font-size: 12.5px; font-weight: 700; color: #6e675a; background: rgba(255,253,245,.55);
-    white-space: nowrap;
+    border: 1.5px solid #b9ad8f; border-radius: 999px; padding: 6px 2px; min-height: 38px; min-width: 0;
+    font-size: clamp(10.5px, 3.2vw, 12.5px); font-weight: 700; color: #6e675a; background: rgba(255,253,245,.55);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2;
     touch-action: manipulation; -webkit-tap-highlight-color: transparent;
   }
   .fase-pasos button:active { background: #26241d; border-color: #26241d; color: #f2c230; }
   .fase-pasos button.activo { background: #26241d; border-color: #26241d; color: #f2c230; }
   .fase-pasos button.hecho { border-color: #2e5a3c; color: #2e5a3c; }
-  .guia-fila { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+  .guia-fila { display: flex; align-items: center; gap: clamp(7px, 2.4vw, 10px); margin-top: 14px; }
   .guia-dado { display: flex; flex-shrink: 0; line-height: 0; }
+  .guia-dado svg { width: clamp(32px, 10.5vw, 42px); height: auto; }
   .guia-info { flex: 1; min-width: 0; }
   .guia-ronda {
-    margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .12em;
+    margin: 0; font-size: clamp(9.5px, 2.8vw, 11px); font-weight: 700; letter-spacing: .1em;
     text-transform: uppercase; color: #6e675a; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; line-height: 1.3;
   }
-  .guia-titulo { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
-  .guia-compacta h2 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+  .guia-titulo { display: flex; align-items: center; gap: clamp(6px, 2vw, 8px); margin-top: 2px; }
+  .guia-compacta h2 {
+    margin: 0; min-width: 0; overflow-wrap: break-word;
+    font-size: clamp(17px, 5.5vw, 22px); font-weight: 800; letter-spacing: -.02em; line-height: 1.12;
+  }
   .btn-fase-detalle {
-    display: grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0;
+    display: grid; place-items: center; flex-shrink: 0;
+    width: clamp(28px, 8.5vw, 32px); height: clamp(28px, 8.5vw, 32px);
     border: 2px solid #b9ad8f; border-radius: 999px; background: rgba(255,253,245,.7);
-    font-size: 17px; font-weight: 800; line-height: 1; color: #55503f;
+    font-size: clamp(15px, 4.4vw, 17px); font-weight: 800; line-height: 1; color: #55503f;
     touch-action: manipulation; -webkit-tap-highlight-color: transparent;
   }
   .btn-fase-detalle:active { background: #26241d; border-color: #26241d; color: #f2c230; }
-  /* Ancho y alto fijos, con el texto siempre «Total»: el recuadro no
-     cambia de tamaño al pasar de fase ni según las cifras del número.
-     Qué total es lo dice el título del paso. */
+  /* Tamaño proporcional al ancho, con el texto siempre «Total»: el
+     recuadro no cambia al pasar de fase ni según las cifras del
+     número, y en pantallas estrechas encoge con el resto en vez de
+     comerse el título. Qué total es lo dice el título del paso. */
   .guia-cifra {
-    flex-shrink: 0; width: 96px; height: 78px;
+    flex-shrink: 0; width: clamp(80px, 23vw, 96px); height: clamp(66px, 19vw, 78px);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     text-align: center; border: 2px solid #b9ad8f; border-radius: 14px;
-    padding: 7px 10px 9px; background: rgba(255,253,245,.7);
+    padding: 7px clamp(6px, 2vw, 10px) 9px; background: rgba(255,253,245,.7);
   }
   .guia-cifra.rosa { border-color: #c45a80; background: rgba(231,127,162,.14); }
   .guia-cifra.amarillos { border-color: #c99a12; background: rgba(242,194,48,.18); }
   .guia-cifra span {
-    display: block; font-size: 10px; font-weight: 700; letter-spacing: .1em;
-    text-transform: uppercase; color: #6e675a; white-space: nowrap;
+    display: block; font-size: clamp(9px, 2.6vw, 10px); font-weight: 700; letter-spacing: .1em;
+    text-transform: uppercase; color: #6e675a; white-space: nowrap; line-height: 1.3;
   }
-  .guia-cifra b { display: block; margin-top: 1px; font-size: 38px; line-height: 1; font-weight: 800; }
+  .guia-cifra b {
+    display: block; margin-top: 1px; white-space: nowrap;
+    font-size: clamp(28px, 9.5vw, 38px); line-height: 1; font-weight: 800;
+  }
   .guia-cifra b.neg { color: #ab3325; }
-  @media (max-width: 380px) {
-    .guia-compacta h2 { font-size: 20px; }
-    .guia-cifra { width: 88px; height: 72px; }
-    .guia-cifra b { font-size: 32px; }
-    .fase-pasos button { font-size: 12px; }
-  }
   /* Editar, en la barra inferior junto a Atrás y Siguiente */
   .btn-editar-dock {
     flex-shrink: 0; height: 52px; border-radius: 999px; border: 1px solid rgba(201,210,186,.4);
-    padding: 0 16px; font-size: 16px; font-weight: 700; color: #e8ecdc; white-space: nowrap;
+    padding: 0 clamp(10px, 3.4vw, 16px);
+    font-size: clamp(13.5px, 4.3vw, 16px); font-weight: 700; color: #e8ecdc; white-space: nowrap;
   }
   .btn-editar-dock:active { transform: translateY(1px); }
   /* El detalle de la fase, tras el «?»: la explicación completa, fuera
@@ -684,8 +794,9 @@
   .campo.activo.con-alarma {
     border-color: #c2410c; background: #fffdf5; box-shadow: 0 0 0 3px rgba(216,73,59,.35);
   }
-  /* En la barra en vivo solo salta el conteo cuando ya sobran dados:
-     mientras se apunta, llevar menos de los de la ronda es lo normal */
+  /* El conteo se avisa antes de confirmar, repartido: si sobran dados,
+     en la barra en vivo de los dados jugados; si faltan, en el botón
+     de confirmar (ver .confirmar-con-aviso) */
   .barra-alarma {
     display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; min-height: 38px;
     border-radius: 999px; border: 1.5px solid rgba(242,194,48,.75);
@@ -697,15 +808,20 @@
   /* En el resumen, el conteo que no cuadra va en una banda bajo la
      cabecera; la cara imposible, junto a su color */
   .resumen-alarma-conteo {
-    display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 10px;
+    display: flex; align-items: center; gap: clamp(7px, 2.4vw, 10px); width: 100%; margin-top: 10px;
     border: 1.5px solid #c99a12; border-radius: 12px; background: rgba(242,194,48,.24);
-    padding: 8px 12px; text-align: left; font-size: 13.5px; font-weight: 700; color: #5a4300;
+    padding: 8px clamp(9px, 3vw, 12px); text-align: left;
+    font-size: clamp(12.5px, 3.6vw, 13.5px); font-weight: 700; color: #5a4300;
     touch-action: manipulation; -webkit-tap-highlight-color: transparent;
   }
+  .resumen-alarma-conteo svg { flex-shrink: 0; width: clamp(20px, 6vw, 24px); height: auto; }
   .resumen-alarma-conteo:active { background: rgba(242,194,48,.42); }
   .resumen-alarma-conteo .txt { flex: 1; min-width: 0; line-height: 1.35; }
   .resumen-alarma-conteo .mas { flex-shrink: 0; font-size: 18px; font-weight: 800; color: #8a6508; }
-  .resumen-colores .btn-alarma { width: 36px; height: 36px; }
+  .resumen-colores .btn-alarma {
+    width: clamp(32px, 9vw, 36px); height: clamp(32px, 9vw, 36px);
+  }
+  .resumen-colores .btn-alarma svg { width: 62%; height: auto; }
   /* La razón de la alarma, en la misma hoja de papel que el resto de
      diálogos, con el triángulo grande y un botón para seguir */
   .velo-alarma { z-index: 40; }
@@ -743,6 +859,11 @@
   ul.reglas { margin-top: 12px; padding-bottom: 16px; }
   ul.reglas li { border-bottom: 1px solid #d8cdb2; padding: 12px 0; }
   ul.reglas li:last-child { border-bottom: 0; }
+  /* El color desde cuyo icono se ha abierto la ayuda, destacado y
+     traído a la vista al abrirla */
+  ul.reglas li.enfocada {
+    margin: 0 -10px; padding-left: 10px; padding-right: 10px; border-radius: 12px;
+  }
   .regla-cab { display: flex; align-items: center; gap: 12px; }
   .regla-cab .titulo { margin: 0; min-width: 0; flex: 1; font-weight: 700; line-height: 1.25; font-size: 16px; }
   .regla-cab .titulo small { display: block; font-size: 12px; font-weight: 600; color: #6e675a; }
@@ -907,31 +1028,38 @@ function cargarGuardado() {
    verdes d20, transparentes d6 y rosa d12. */
 var COLORES = [
   { key:"a", letra:"A", nombre:"Amarillos", regla:"Suma de amarillos",
+    icono:"Σ", iconoTexto:"suma", iconoTinta:"#7a5c00",
     detalle:"Escribe cada dado separado por +, como 4+8+3, y la hoja suma. Hay d6 y d8, así que una cara puede valer hasta 8.",
     fondo:"#f2c230", borde:"#c99a12", tinta:"#5a4300",
     dados:[{caras:6,cantidad:10},{caras:8,cantidad:7}], ejemplo:"4+8+3" },
   { key:"b", letra:"B", nombre:"Morados", regla:"Suma de morados × 2",
+    icono:"×2", iconoTexto:"suma y dobla", iconoTinta:"#6c40a3",
     detalle:"d8 y d12. Anota las caras, por ejemplo 6+11, y la hoja las suma y las dobla.",
     fondo:"#8b5cc7", borde:"#6c40a3", tinta:"#f0e6ff",
     dados:[{caras:8,cantidad:7},{caras:12,cantidad:7}], ejemplo:"6+11" },
   { key:"c", letra:"C", nombre:"Azules", regla:"Suma de azules (× 2 si jaspeado)",
+    icono:"✦ ×2", iconoTexto:"si hay jaspeado, dobla", iconoTinta:"#2c5f92",
     detalle:"d6, d8 y d12, y el jaspeado es un d6 moteado. Si está entre tus azules, marca el tick de jaspeado y todos los azules valen el doble.",
     fondo:"#3f7fbf", borde:"#2c5f92", tinta:"#e6f1fc",
     dados:[{caras:6,cantidad:10},{caras:8,cantidad:9},{caras:12,cantidad:9}], ejemplo:"5+7+10" },
   { key:"d", letra:"D", nombre:"Rojos", regla:"Suma de rojos × nº de rojos",
+    icono:"± × n", iconoTexto:"suma con signo, por número de dados", iconoTinta:"#ab3325",
     detalle:"d6 y d8, y la mitad inferior resta: en el d6 el 1, el 2 y el 3 valen −1, −2 y −3 (del 4 al 6 suman), y en el d8 restan del 1 al 4 (del 5 al 8 suman). Por eso un 7 y un 3 se escriben 7−3. La hoja suma con signo, cuenta los dados de la propia suma —un número suelto es un solo dado— y multiplica.",
     fondo:"#d8493b", borde:"#ab3325", tinta:"#ffe9e5",
     dados:[{caras:6,cantidad:10},{caras:8,cantidad:9}], ejemplo:"7−3−4" },
   { key:"e", letra:"E", nombre:"Verdes", regla:"Suma de verdes",
+    icono:"Σ", iconoTexto:"suma", iconoTinta:"#447435",
     detalle:"El d20: una sola cara puede valer 20. Con varios, 17+12 y listo.",
     fondo:"#5d9b4a", borde:"#447435", tinta:"#eef7e8",
     dados:[{caras:20,cantidad:10}], ejemplo:"17+12" },
   { key:"f", letra:"F", nombre:"Blancos", regla:"Suma de blancos",
-    detalle:"Los transparentes, d6. Suma sus caras como las demás: 4+2.",
+    icono:"⇄", iconoTexto:"suma, y sirve para intercambiar", iconoTinta:"#55503f",
+    detalle:"Los transparentes, d6. Suma sus caras como las demás: 4+2. Sirven para intercambiar un dado blanco por cualquier dado de otro jugador, menos el piadoso.",
     fondo:"#e8e6df", borde:"#a89f88", tinta:"#3a382f",
     dados:[{caras:6,cantidad:7}], ejemplo:"4+2" },
   { key:"g", letra:"G", nombre:"Rosa", regla:"Rosa",
-    detalle:"El d12 rosa, su cara tal cual.",
+    icono:"♥", iconoTexto:"dado piadoso, su cara tal cual", iconoTinta:"#a83e63",
+    detalle:"El d12 rosa, el piadoso: su cara tal cual.",
     fondo:"#e77fa2", borde:"#c45a80", tinta:"#fff0f5",
     dados:[{caras:12,cantidad:4}], ejemplo:"9" }
 ];
@@ -944,6 +1072,16 @@ function colorDe(key){
 }
 function etiquetasDados(c){
   return c.dados.map(function(d){ return "d"+d.caras; }).join(" · ");
+}
+/* El icono de recordatorio junto a cada color: solo el símbolo, sin
+   texto largo. Al tocarlo se abre «¿Cómo puntúa?» en ese color. */
+function htmlIconoPuntuacion(color){
+  return '<button type="button" class="icono-puntuacion display" data-accion="reglas" ' +
+    'data-color="'+color.key+'" aria-haspopup="dialog" ' +
+    'aria-label="Cómo puntúa '+color.nombre.toLowerCase()+': '+color.iconoTexto+
+    '. Ver el detalle" title="'+color.iconoTexto+'" ' +
+    'style="border-color:'+color.borde+';background:'+color.fondo+'2e;color:'+color.iconoTinta+'">' +
+    '<span aria-hidden="true">'+color.icono+'</span></button>';
 }
 
 /* Un dado con su forma de verdad y el número de caras dentro, sin
@@ -1059,11 +1197,14 @@ function coloresVisibles(r, indice) {
    la razón. Nada impide seguir escribiendo ni confirmar: es un aviso
    por si se ha colado un dedazo, no una puerta. */
 var MAX_CARA = { a:8, b:12, c:12, d:8, e:20, f:6, g:12 };
-/* Las caras escritas que ese color no puede dar: un 15 en un color que
-   solo llega a d12. En los rojos manda el valor absoluto (un −9 tampoco
-   existe) y, si el nº de rojos corregido a mano es mayor que los
-   términos escritos, lo escrito es la suma hecha de cabeza («12» con
-   3 rojos) y no una cara, así que no se valida como dado suelto. */
+/* Las caras escritas que ese color no puede dar: un 0 en cualquier
+   color (los dados no tienen cara 0; en los rojos tampoco, sus caras
+   son −1 a −3 y 4 a 6 en el d6, −1 a −4 y 5 a 8 en el d8) o un 15 en
+   un color que solo llega a d12. En los rojos manda el valor absoluto
+   (un −9 tampoco existe) y, si el nº de rojos corregido a mano es
+   mayor que los términos escritos, lo escrito es la suma hecha de
+   cabeza («12» con 3 rojos, que también puede dar 0) y no una cara,
+   así que no se valida como dado suelto. */
 function carasImposibles(r, color) {
   var terminos = terminosDe(r[color.key]);
   if (color.key === "d") {
@@ -1071,7 +1212,7 @@ function carasImposibles(r, color) {
     if (n !== null && n > terminos.length) return [];
   }
   var max = MAX_CARA[color.key];
-  return terminos.filter(function(t){ return Math.abs(t) > max; });
+  return terminos.filter(function(t){ return t === 0 || Math.abs(t) > max; });
 }
 /* Dados de la ronda sin contar el piadoso (rosa): en la ronda N deben
    ser N, porque se empieza con uno y cada ronda se gana otro. */
@@ -1166,9 +1307,11 @@ var guardado = cargarGuardado();
 var hoja = guardado ? guardado.hoja : hojaNueva();
 var vista = guardado ? guardado.vista : "ronda";   /* "ronda" | "hoja" */
 var verReglas = false;
+var reglaColor = null;    /* color desde cuyo icono se abrió «¿Cómo puntúa?», para enseñar su detalle */
 /* La guía de turno es siempre el funcionamiento, sin ajuste: al
-   confirmar una ronda se entra en la vista unificada —guía arriba,
-   resumen debajo, botones fijos abajo— y se recorren sus 3 fases.
+   confirmar una ronda se pasa a modo ver en la misma vista —la
+   cabecera y el selector se quedan, y donde iban los campos va la
+   guía arriba con el resumen debajo— y se recorren sus 3 fases.
    En la ronda 10 no hay fases: resumen y a la hoja completa. */
 var faseGuiada = null;        /* fase de la guía en el modo resumen: 0 piadoso, 1 blancos, 2 dado nuevo */
 var faseMaxima = 0;           /* paso más lejano alcanzado en esta guía, para marcar los ya visitados */
@@ -1178,7 +1321,10 @@ var confirmandoNueva = false;
 /* Completar los dados no cambia de vista por sí solo: se sigue en la
    entrada hasta confirmar, con «Confirmar ronda» o con «Listo» /
    «Siguiente» del teclado. Solo entonces se pasa al resumen. */
-var resumen = false;          /* modo resumen de la ronda recién confirmada (con la guía, salvo en la 10) */
+/* Modo ver (resumen): al confirmar, con la guía (salvo en la 10);
+   y al volver a una ronda ya confirmada, su resumen sin guía en el
+   mismo sitio que los campos —para editar se pulsa «Editar»—. */
+var resumen = vista === "ronda" && rondaActual().confirmada;
 var campoAntesResumen = null; /* campo que estaba abierto al confirmar, para Editar */
 var barraVisible = false;     /* si la barra en vivo estaba en el último pintado */
 var campo = null;             /* campo abierto en el teclado de dados */
@@ -1235,18 +1381,20 @@ var modoHistorial = null;    /* "replace": el próximo repintado corrige el paso
 var forzarPasoHistorial = false;
 var temporizadorHistorial = null;
 var scrollPorPaso = {};      /* scroll de la hoja en cada paso, para volver a donde estabas */
+var bajarAlRestaurar = false; /* al volver a una fase con «← Atrás» o tocando su paso, bajar al final en vez de restaurar el scroll guardado */
 try { history.scrollRestoration = "manual"; } catch (e) {}
 
 function estadoNav() {
   return { pr: 1, id: histId, prof: histProf, epoca: histEpoca,
     vista: vista, ronda: hoja.rondaActual, resumen: resumen, fase: faseGuiada,
-    reglas: verReglas, detalle: verDetalleFase, alarma: alarmaAbierta,
+    reglas: verReglas, reglasColor: verReglas ? reglaColor : null,
+    detalle: verDetalleFase, alarma: alarmaAbierta,
     imagen: imagenVisible, detalles: verDetalles, nueva: confirmandoNueva,
     campo: campo, campoAntes: campoAntesResumen };
 }
 function claveNav(e) {
   return JSON.stringify([e.epoca, e.vista, e.ronda, e.resumen, e.fase,
-    e.reglas, e.detalle, e.alarma, e.imagen, e.detalles, e.nueva,
+    e.reglas, e.reglasColor, e.detalle, e.alarma, e.imagen, e.detalles, e.nueva,
     e.campo, e.campoAntes]);
 }
 /* Pasar de un campo a otro, cerrar el teclado a mano o perder el
@@ -1258,6 +1406,7 @@ function soloCorreccion(antes, ahora) {
   return antes.epoca === ahora.epoca && antes.vista === ahora.vista &&
     antes.ronda === ahora.ronda && antes.resumen === ahora.resumen &&
     antes.fase === ahora.fase && antes.reglas === ahora.reglas &&
+    antes.reglasColor === ahora.reglasColor &&
     antes.detalle === ahora.detalle && antes.alarma === ahora.alarma &&
     antes.imagen === ahora.imagen && antes.detalles === ahora.detalles &&
     antes.nueva === ahora.nueva;
@@ -1319,6 +1468,7 @@ function restaurarPaso(s) {
   faseGuiada = (s.fase === 0 || s.fase === 1 || s.fase === 2) ? s.fase : null;
   if (faseGuiada !== null && faseGuiada > faseMaxima) faseMaxima = faseGuiada;
   verReglas = !!s.reglas;
+  reglaColor = verReglas && /^[a-g]$/.test(s.reglasColor || "") ? s.reglasColor : null;
   verDetalleFase = !!s.detalle && faseGuiada !== null;
   alarmaAbierta = (s.alarma === "conteo" ||
     (typeof s.alarma === "string" && /^cara:[a-g]$/.test(s.alarma))) ? s.alarma : null;
@@ -1344,10 +1494,9 @@ function restaurarPaso(s) {
     if (campoAntesResumen === "rojos" && visibles.indexOf("d") === -1)
       campoAntesResumen = null;
   }
-  /* Resumen y guía van juntos: una fase implica resumen, y un resumen
-     de las rondas 1–9 lleva su guía desde el primer paso. */
+  /* Una fase implica resumen. El resumen sin fase es el de la ronda 10
+     y el de una ronda confirmada a la que se ha vuelto: sin guía. */
   if (faseGuiada !== null) resumen = true;
-  else if (resumen && hoja.rondaActual < 9) faseGuiada = 0;
   var scrollGuardado = scrollPorPaso[s.id];
   llevarCampoALaVista = !!campo && typeof scrollGuardado !== "number";
   histId = s.id;
@@ -1359,8 +1508,14 @@ function restaurarPaso(s) {
      corrige su entrada en vez de añadir otra */
   if (histClave !== claveNav(s)) modoHistorial = "replace";
   render();
-  if (typeof scrollGuardado === "number") elScroll.scrollTop = scrollGuardado;
+  if (bajarAlRestaurar && faseGuiada !== null) {
+    irAbajo();
+    scrollPorPaso[s.id] = elScroll.scrollTop;
+  }
+  else if (typeof scrollGuardado === "number") elScroll.scrollTop = scrollGuardado;
   else irArriba();
+  bajarAlRestaurar = false;
+  llevarReglaALaVista();
 }
 window.addEventListener("popstate", function(e) {
   var s = e.state;
@@ -1394,6 +1549,10 @@ elScroll.addEventListener("scroll", function() {
 
 function rondaActual(){ return hoja.rondas[hoja.rondaActual]; }
 function irArriba(){ elScroll.scrollTop = 0; }
+/* Al confirmar y al pasar de fase, el scroll baja hasta el final de
+   la página, a la zona de la guía y el resumen junto a los botones
+   del dock: nada de volver arriba y tener que bajar a mano. */
+function irAbajo(){ elScroll.scrollTop = elScroll.scrollHeight; }
 
 function limpiarCampo(c, crudo) {
   return c === "rojos" ? String(crudo).replace(/[^0-9]/g,"").slice(0,2)
@@ -1541,23 +1700,37 @@ function siguienteCampo() {
   llevarCampoALaVista = !!destino;
   render();
 }
-function irA(j) {
-  campo = null;
-  resumen = false;
+/* Llegar a una ronda —con el selector, con «← Atrás», desde la hoja
+   completa o avanzando tras la guía—: si ya está confirmada se ve su
+   resumen, como al final de la guía, y no la entrada; para editar se
+   pulsa «Editar» desde ese resumen. Si no está confirmada, la entrada
+   de siempre. */
+function entrarEnRonda() {
+  resumen = rondaActual().confirmada;
   faseGuiada = null;
+  campoAntesResumen = null;
+  campo = null;
+}
+function irA(j) {
+  /* En modo ver, tocar el número de la ronda que ya se está viendo no
+     hace nada: sin esto, entrarEnRonda apagaría la guía en curso.
+     Saltar a otra ronda sí sale de la guía, como desde la entrada. */
+  if (resumen && vista === "ronda" && j === hoja.rondaActual) return;
   verDetalleFase = false;
   alarmaAbierta = null;
-  campoAntesResumen = null;
   hoja.rondaActual = Math.max(0, Math.min(9, j));
   vista = "ronda";
+  entrarEnRonda();
   render();
   irArriba();
 }
 /* Confirmar —el botón, o «Listo»/«Siguiente» con la ronda completa—
-   es la única vía al resumen: no salta de ronda, cambia a la vista
-   unificada, con la guía arriba y el resumen de la ronda debajo en la
-   misma hoja, y los botones fijos abajo. En la ronda 10 no hay
-   fases: resumen y hoja. */
+   no salta de ronda ni de vista: en el mismo sitio, bajo la misma
+   cabecera y el mismo selector, los campos dejan paso a la guía
+   arriba y el resumen debajo, y el dock a Editar/Atrás/Siguiente.
+   En la ronda 10 no hay fases: resumen y hoja. Como al pasar de
+   fase con «Siguiente», el scroll baja hasta el final, a la guía y
+   el resumen junto a los botones: no se queda arriba ni a mitad. */
 function confirmar() {
   campoAntesResumen = campo;
   campo = null;
@@ -1567,29 +1740,31 @@ function confirmar() {
   if (hoja.rondaActual < 9) { faseGuiada = 0; faseMaxima = 0; }
   else faseGuiada = null;
   render();
-  irArriba();
+  irAbajo();
 }
 /* Siguiente en la guía: a la fase que toca o, tras la de
-   elegir dado nuevo, a la ronda siguiente. Entre fases el scroll se
-   queda donde estaba, con la guía arriba y el resumen abajo: nada de volver arriba ni perder ninguno de los dos.
-   Se guarda y se restaura tras pintar porque el repintado puede
-   recortarlo si la fase nueva es algo más corta. */
+   elegir dado nuevo, a la ronda siguiente. Entre fases el scroll baja
+   hasta el final, a la guía y el resumen junto a los botones: nada de
+   irse arriba y tener que volver a bajar a mano en cada paso. */
 function siguienteFase() {
   verDetalleFase = false;
   if (faseGuiada !== null && faseGuiada < 2) {
-    var scrollAntes = elScroll.scrollTop;
     faseGuiada += 1;
     if (faseGuiada > faseMaxima) faseMaxima = faseGuiada;
     render();
-    elScroll.scrollTop = scrollAntes;
+    irAbajo();
     return;
   }
-  faseGuiada = null;
-  resumen = false;
-  campoAntesResumen = null;
-  campo = null;
-  if (hoja.rondaActual < 9) hoja.rondaActual += 1;
-  else vista = "hoja";
+  if (hoja.rondaActual < 9) {
+    hoja.rondaActual += 1;
+    entrarEnRonda();
+  } else {
+    faseGuiada = null;
+    resumen = false;
+    campoAntesResumen = null;
+    campo = null;
+    vista = "hoja";
+  }
   render();
   irArriba();
 }
@@ -1598,20 +1773,21 @@ function siguienteFase() {
    se retrocede en el historial los pasos que hagan falta, y hacia
    adelante se dejan en el historial las fases intermedias, para que
    atrás siga recorriendo la guía paso a paso y no se salte ninguna.
-   El scroll se queda con la guía a la vista, como entre fases. */
+   Como con «Siguiente», el scroll baja hasta el final, a la guía y el
+   resumen, también al volver a una fase anterior por el historial. */
 function irAFase(k) {
   if (faseGuiada === null || k === faseGuiada || k < 0 || k > 2) return;
   verDetalleFase = false;
-  var scrollAntes = elScroll.scrollTop;
   if (k < faseGuiada) {
     sincronizarHistorial();
     if (historialDisponible && histProf >= faseGuiada - k) {
+      bajarAlRestaurar = true;
       history.go(k - faseGuiada);
       return;
     }
     faseGuiada = k;
     render();
-    elScroll.scrollTop = scrollAntes;
+    irAbajo();
     return;
   }
   while (faseGuiada < k) {
@@ -1620,19 +1796,22 @@ function irAFase(k) {
     render();
     sincronizarHistorial();
   }
-  elScroll.scrollTop = scrollAntes;
+  irAbajo();
 }
 /* Atrás en la guía, con el botón visible o con el del móvil: al paso
    anterior, sea la fase de antes o la entrada de la ronda. Si el
    navegador no deja tocar el historial, se retrocede a mano. */
 function retrocederFase() {
+  /* Entre fases, como con «Siguiente», al llegar se baja hasta el
+     final; de la primera fase a la entrada se restaura donde estabas */
+  if (faseGuiada !== null && faseGuiada > 0) bajarAlRestaurar = true;
   if (retrocederHistorial()) return;
+  bajarAlRestaurar = false;
   verDetalleFase = false;
   if (faseGuiada !== null && faseGuiada > 0) {
-    var scrollAntes = elScroll.scrollTop;
     faseGuiada -= 1;
     render();
-    elScroll.scrollTop = scrollAntes;
+    irAbajo();
   } else {
     editarResumen();
   }
@@ -1649,24 +1828,28 @@ function editarResumen() {
   render();
 }
 function seguirResumen() {
-  resumen = false;
-  faseGuiada = null;
-  campoAntesResumen = null;
-  campo = null;
-  if (hoja.rondaActual < 9) hoja.rondaActual += 1;
-  else vista = "hoja";
+  if (hoja.rondaActual < 9) {
+    hoja.rondaActual += 1;
+    entrarEnRonda();
+  } else {
+    resumen = false;
+    faseGuiada = null;
+    campoAntesResumen = null;
+    campo = null;
+    vista = "hoja";
+  }
   render();
   irArriba();
 }
 
 /* ── Pintado ────────────────────────────────────────────────────────── */
-function htmlRonda() {
-  var i = hoja.rondaActual, r = rondaActual(), p = puntos(r);
-  var totales = hoja.rondas.map(totalRonda);
-  var acumulado = totales.reduce(function(s,t){ return s+(t||0); },0);
-  var total = totales[i];
-
-  var selector = '<nav class="rondas" aria-label="Rondas">' + hoja.rondas.map(function(rr,j){
+/* El selector de rondas va siempre, en modo editar y en modo ver:
+   el resumen no es una pantalla aparte que oculte los números, así
+   que desde el resumen se puede saltar a otra ronda igual que desde
+   la entrada. */
+function htmlSelectorRondas(totales) {
+  var i = hoja.rondaActual;
+  return '<nav class="rondas" aria-label="Rondas">' + hoja.rondas.map(function(rr,j){
     var t = totales[j], activa = j===i;
     return '<button type="button" data-accion="ir" data-j="'+j+'" class="'+(activa?"activa":"")+'" ' +
       (activa?'aria-current="true" ':'') +
@@ -1674,6 +1857,15 @@ function htmlRonda() {
       '<span class="n display">'+(j+1)+'</span>' +
       '<span class="t'+(t!==null?" con":"")+'">'+(t!==null?fmt(t):"·")+'</span></button>';
   }).join("") + '</nav>';
+}
+
+/* Modo editar: el papel con los campos A–G. En modo ver, ese mismo
+   papel lleva la guía y el resumen (htmlVistaUnificada). */
+function htmlRonda() {
+  var i = hoja.rondaActual, r = rondaActual(), p = puntos(r);
+  var totales = hoja.rondas.map(totalRonda);
+  var acumulado = totales.reduce(function(s,t){ return s+(t||0); },0);
+  var total = totales[i];
 
   var filas = coloresVisibles(r, i).map(function(color){
     var valor = r[color.key];
@@ -1684,8 +1876,7 @@ function htmlRonda() {
     var tamano = valor.length<=12 ? 24 : valor.length<=20 ? 20 : 16;
     var h = '<li><div class="color-cab">' + dados(color) +
       '<div class="color-info"><p class="titulo display"><span class="letra">'+color.letra+'</span>'+color.nombre +
-      '<span class="caras">'+etiquetasDados(color)+'</span></p>' +
-      '<p class="regla">'+color.regla+'</p></div>' +
+      '<span class="caras">'+etiquetasDados(color)+'</span>'+htmlIconoPuntuacion(color)+'</p></div>' +
       (imposibles.length
         ? htmlBotonAlarma("cara:"+color.key,
             "un dado "+SINGULAR[color.key]+" no puede valer "+
@@ -1709,10 +1900,8 @@ function htmlRonda() {
         'class="jaspeado'+(r.jaspeado?" marcado":"")+'" ' +
         'aria-label="Tick de jaspeado: el d6 azul moteado está entre tus azules y valen el doble">' +
         '<span class="tick display" aria-hidden="true">✓</span>' + dado(color,6,34,true) +
-        '<span class="txt"><b class="display">Jaspeado en juego</b><small>' +
-        (r.jaspeado ? "Marcado: todos los azules valen el doble"
-                    : "El d6 moteado dobla todos los azules") +
-        '</small></span><span class="x2 display">×2</span></button>';
+        '<span class="txt"><b class="display">Jaspeado</b></span>' +
+        '<span class="x2 display">×2</span></button>';
     }
     if (color.key === "d") {
       var nRojos = num(r.rojos);
@@ -1720,14 +1909,9 @@ function htmlRonda() {
       var cuenta;
       if (p.dPendiente) cuenta = '<span class="cuenta aviso">Falta el nº de dados para multiplicar</span>';
       else if (suma!==null && nRojos!==null)
-        cuenta = '<span class="cuenta">'+fmt(suma)+' × '+nRojos+' = '+fmt(p.d||0) +
-          (nRojos===terminos
-            ? (terminos===1 ? " · un dado" : " · dados contados de la suma")
-            : "") + '</span>';
-      else cuenta = '<span class="cuenta">Los cuento de la suma: un número suelto es un dado</span>';
-      h += '<p class="rojos-nota">La mitad baja resta: en el d6 el 1-3, en el d8 el 1-4. ' +
-        'Un 7 y un 3 se escriben <b>7−3</b>.</p>' +
-        '<div class="rojos-fila"><label>× nº de dados rojos' +
+        cuenta = '<span class="cuenta">'+fmt(suma)+' × '+nRojos+' = '+fmt(p.d||0)+'</span>';
+      else cuenta = '';
+      h += '<div class="rojos-fila"><label>× nº de dados rojos' +
         '<input class="casilla rojos-n display'+(p.dPendiente?" falta":"")+(campo==="rojos"?" activo":"")+'" ' +
         'data-campo="rojos" value="'+esc(r.rojos)+'" readonly inputmode="none" autocomplete="off" placeholder="—" ' +
         'aria-label="Número de dados rojos, ronda '+(i+1)+'" /></label>' + cuenta + '</div>';
@@ -1735,17 +1919,11 @@ function htmlRonda() {
     return h + '</li>';
   }).join("");
 
-  return selector +
-    '<section class="papel hoja">' +
-      '<div class="hoja-cab"><div><h2 class="display">Ronda '+(i+1)+'<span class="de">de 10</span></h2>' +
-      (r.confirmada ? '<p class="confirmada">Confirmada · puedes corregirla</p>' : "") + '</div>' +
+  return '<section class="papel hoja">' +
+      '<div class="hoja-cab"><div><h2 class="display">Ronda '+(i+1)+'<span class="de">de 10</span></h2></div>' +
       '<label class="nombre"><span>Nombre</span>' +
       '<input id="nombre" class="display" maxlength="60" placeholder="Tu nombre" value="'+esc(hoja.nombre)+'" autocomplete="name" aria-label="Tu nombre, para el resumen y la imagen" /></label></div>' +
-      '<div class="ayuda-fila"><p>' + (i === 0 && coloresVisibles(r, i).length === 1
-        ? 'En la ronda 1 solo tienes tu dado amarillo: escribe su cara y la hoja lo apunta.'
-        : 'Escribe cada dado separado por <span class="mas">+</span> —4+8+3— y la hoja suma y multiplica.') +
-      '</p>' +
-      '<p class="puntos-lab">Puntos</p></div>' +
+      '<div class="ayuda-fila"><p class="puntos-lab">Puntos</p></div>' +
       '<ul class="colores">'+filas+'</ul>' +
       '<div class="total-fila">' +
       '<div class="total-bloque"><p class="lab">Total ronda '+(i+1)+'</p>' +
@@ -1753,12 +1931,8 @@ function htmlRonda() {
       '<div class="total-bloque acumulado"><p class="lab">Total acumulado</p>' +
       '<p class="total-num acumulado-num display tnum'+(acumulado<0?" neg":"")+'">'+fmt(acumulado)+'</p></div></div>' +
     '</section>' +
-    '<p class="nota-bambu">Puedes saltar a cualquier ronda con los números de arriba y corregirla cuando quieras: ' +
-    'los totales se recalculan solos. ' +
-    (guardadoDisponible
-      ? 'La partida se guarda sola en este navegador, así que si recargas o cierras la pestaña, la hoja sigue aquí al volver. El guardado es solo de este móvil: en otro teléfono o navegador empezarías una hoja nueva.'
-      : 'Ojo: este navegador no deja guardar la partida (puede ser el modo privado), así que no recargues ni cierres esta pestaña hasta terminar.') +
-    '</p>';
+    (guardadoDisponible ? ""
+      : '<p class="nota-bambu">Sin guardado en este navegador: no recargues ni cierres esta pestaña.</p>');
 }
 
 /* Estadísticas de fin de partida: cuántos puntos ha hecho cada color en
@@ -1808,7 +1982,7 @@ function htmlHoja() {
   var cuerpo = hoja.rondas.map(function(r,j){
     var pr = puntos(r), t = totales[j];
     return '<tr data-accion="ir" data-j="'+j+'" class="'+(j===i?"actual":"")+'">' +
-      '<th><button type="button" data-accion="ir" data-j="'+j+'" class="display" aria-label="Editar la ronda '+(j+1)+'">' +
+      '<th><button type="button" data-accion="ir" data-j="'+j+'" class="display" aria-label="'+(r.confirmada ? "Ver el resumen de la ronda " : "Editar la ronda ")+(j+1)+'">' +
       (j+1) + (r.confirmada ? '<span class="ok" aria-hidden="true">✓</span>' : "") + '</button></th>' +
       COLORES.map(function(c){
         var v = pr[c.key];
@@ -1825,7 +1999,6 @@ function htmlHoja() {
     '<label class="nombre'+(hoja.nombre.trim() ? "" : " pendiente")+'"><span>Nombre</span>' +
     '<input id="nombre" class="display" maxlength="60" placeholder="Tu nombre" value="'+esc(hoja.nombre)+'" autocomplete="name" aria-label="Tu nombre, para el resumen y la imagen" /></label></div>' +
     '<table class="tnum"><thead>'+cabecera+'</thead><tbody>'+cuerpo+'</tbody></table>' +
-    '<p class="tabla-nota">Cada casilla son los puntos ya calculados de ese color. Toca una ronda para editarla.</p>' +
     '<div class="total-fila"><div><p class="lab">'+(terminada?"Total final":"Total acumulado")+'</p>' +
     '<p class="sub">'+(terminada ? "Las 10 rondas confirmadas. 🐼" : jugadas+" de 10 rondas con puntos")+'</p></div>' +
     '<p class="total-num display tnum'+(acumulado<0?" neg":"")+'">'+fmt(acumulado)+'</p></div>' +
@@ -1902,19 +2075,51 @@ function htmlBarra() {
     '<div class="barra-dados">' +
       jugados.map(function(c){ return miniDados(r, c, true); }).join("") +
     '</div>' +
-    /* Sobrar ya es imposible a mitad de apuntar; faltar, no: aún se está
-       escribiendo. El conteo completo se revisa en el resumen. */
+    /* Si sobran dados, el aviso va aquí, en el resumen en pequeño de
+       los dados jugados; si faltan, va en el botón de confirmar. Se
+       dice lo que sobra, no el conteo: «Tienes un dado de más». */
     (total > esperados
       ? '<button type="button" class="barra-alarma display tnum" data-accion="alarma" ' +
         'data-alarma="conteo" aria-haspopup="dialog" ' +
-        'aria-label="Alarma: llevas '+total+' dados sin contar el rosa y en la ronda '+
-        esperados+' deberías tener '+esperados+'. Toca para ver la razón">' +
-        iconoAlarma(20) + total+" de "+esperados+" dados</button>"
+        'aria-label="Alarma: '+(total-esperados === 1
+          ? "tienes un dado de más"
+          : "tienes "+(total-esperados)+" dados de más")+
+        ' sin contar el rosa en la ronda '+esperados+'. Toca para ver la razón">' +
+        iconoAlarma(20) + (total-esperados === 1
+          ? "Tienes un dado de más"
+          : "Tienes "+(total-esperados)+" dados de más") + '</button>'
       : "") +
     '</div></section>';
 }
 
-/* El resumen de la ronda, parte inferior de la vista unificada: por
+/* El botón de confirmar la ronda. Si llevas menos dados de los que
+   tocan —N en la ronda N, sin contar el rosa—, el aviso va en el
+   propio botón como una insignia compacta en su esquina («⚠ falta 1»
+   sobre «Confirmar ronda 3 · 42»), para verlo antes de confirmar y no
+   ya en el resumen, sin engordar el botón. Confirmar conserva su
+   tamaño normal y confirma como siempre, sin que el aviso bloquee
+   nada; tocar la insignia abre solo la razón. Si el conteo cuadra o
+   sobran dados, el botón va como siempre; el aviso de que sobran va
+   en la barra en vivo. */
+function htmlConfirmar(total) {
+  var i = hoja.rondaActual;
+  var esperados = i + 1;
+  var faltan = esperados - totalDadosSinRosa(rondaActual());
+  var etiqueta = "Confirmar ronda "+esperados+(total!==null?" · "+fmt(total):"");
+  var boton = '<button type="button" class="btn-confirmar display" data-accion="confirmar">' +
+    etiqueta + '</button>';
+  if (faltan <= 0) return boton;
+  var aviso = faltan === 1 ? "falta 1 dado" : "faltan "+faltan+" dados";
+  var insignia = faltan === 1 ? "falta 1" : "faltan "+faltan;
+  return '<div class="confirmar-con-aviso">' + boton +
+    '<button type="button" class="confirmar-aviso display tnum" data-accion="alarma" ' +
+    'data-alarma="conteo" aria-haspopup="dialog" ' +
+    'aria-label="Alarma: '+aviso+' sin contar el rosa en la ronda '+esperados+
+    '. Toca para ver la razón">' +
+    iconoAlarma(15) + '<span>'+insignia+'</span></button></div>';
+}
+
+/* El resumen de la ronda, parte inferior del papel en modo ver: por
    color, los dados apuntados con sus valores y sus puntos, y el total
    de la ronda y el de la partida. Sin botones: Editar va abajo. */
 function htmlResumen(total, acumulado) {
@@ -1942,6 +2147,7 @@ function htmlResumen(total, acumulado) {
     return '<li'+(cantidad===0 && pts===null ? ' class="vacio"' : "")+'>' +
       '<span class="resumen-dados">'+miniDados(r, color)+'</span>' +
       '<span class="resumen-info"><span class="resumen-nombre">'+color.letra+" · "+color.nombre+'</span>' +
+      htmlIconoPuntuacion(color) +
       '<span class="resumen-valores tnum" title="'+esc(valores)+'">'+esc(valores)+'</span></span>' +
       (imposibles.length
         ? htmlBotonAlarma("cara:"+color.key,
@@ -1973,7 +2179,7 @@ function htmlResumen(total, acumulado) {
     '</div></section>';
 }
 
-/* La guía de la parte superior de la vista unificada, sobre el resumen:
+/* La guía de la parte superior del papel en modo ver, sobre el resumen:
    los 3 pasos clicables y, del paso actual, título corto y la cifra
    que hace falta —tu total al repartir el piadoso, cuántos blancos
    tienes y tu total de amarillos al elegir dado nuevo—. El recuadro de
@@ -2058,17 +2264,19 @@ function htmlGuiaCompacta() {
       '<b class="display tnum'+(f.cifraNeg ? " neg" : "")+'">'+f.cifraValor+'</b></div>' +
     '</div></section>';
 }
-/* Una sola vista tras confirmar: la guía arriba y el resumen debajo,
-   en una misma hoja de papel y un solo scroll. En la ronda 10 no hay
-   guía y el resumen ocupa la hoja entera. */
+/* El papel del modo ver, en el lugar del papel de entrada: la guía
+   arriba y el resumen debajo. Sin guía —ronda 10 o una confirmada a
+   la que se ha vuelto— va el resumen solo en ese mismo papel. */
 function htmlVistaUnificada(total, acumulado) {
   return '<div class="papel vista-unificada">' +
     (faseGuiada !== null ? htmlGuiaCompacta() : "") +
     htmlResumen(total, acumulado) + '</div>';
 }
 /* Los botones, siempre abajo en el dock, donde está el pulgar: Editar,
-   Atrás y Siguiente durante la guía; Editar y ver la hoja en la 10.
-   El contenido hace scroll por encima y nunca los tapa. */
+   Atrás y Siguiente durante la guía; sin guía —ronda 10 o una
+   confirmada a la que se ha vuelto—, Editar y seguir a la ronda
+   siguiente o a la hoja completa. El contenido hace scroll por encima
+   y nunca los tapa. */
 function htmlBotonesResumen() {
   var i = hoja.rondaActual;
   return '<div class="dock-wrap dock-botones">' +
@@ -2081,7 +2289,7 @@ function htmlBotonesResumen() {
         'aria-label="'+(faseGuiada === 2 ? "Terminar la guía y empezar la ronda "+(i+2)
                                          : "Siguiente paso de la guía")+'">Siguiente →</button>'
       : '<button type="button" class="btn-confirmar display" data-accion="seguir-resumen">' +
-        "Ver hoja completa →</button>") +
+        (i < 9 ? "Siguiente ronda →" : "Ver hoja completa →") + "</button>") +
     '</div>';
 }
 /* El detalle de la fase, en la misma hoja de papel que
@@ -2104,8 +2312,7 @@ function htmlDetalleFase() {
    Siempre cierra igual: es un aviso y se puede seguir tal cual. */
 function datosAlarma() {
   var i = hoja.rondaActual, r = rondaActual();
-  var cierre = "Es solo un aviso: <b>puedes seguir y confirmar igual</b>, " +
-    "o corregirlo si ha sido un dedazo. La hoja no te bloquea nada.";
+  var cierre = "No bloquea nada.";
   if (alarmaAbierta === "conteo") {
     var total = totalDadosSinRosa(r), esperados = i + 1;
     var desglose = COLORES.filter(function(c){
@@ -2122,7 +2329,9 @@ function datosAlarma() {
           : "")
     ];
     if (total > esperados) {
-      parrafos.push("Sobran <b>"+(total-esperados)+"</b>. Revisa si algún dado " +
+      parrafos.push("<b>"+(total-esperados === 1
+          ? "Tienes un dado de más"
+          : "Tienes "+(total-esperados)+" dados de más")+"</b>. Revisa si algún dado " +
         "está apuntado dos veces, o si un color sin dados quedó con un 0: " +
         "un 0 también cuenta como dado apuntado, y un color que no tienes " +
         "se deja vacío.");
@@ -2141,19 +2350,36 @@ function datosAlarma() {
   var max = MAX_CARA[color.key];
   var parrafosCara = [];
   if (imposibles.length) {
-    parrafosCara.push(
-      "Has apuntado " + imposibles.map(function(t){
-        return "un <b>"+fmt(t)+"</b>";
-      }).join(" y ") + " en "+color.nombre.toLowerCase()+". " +
-      "Un dado "+SINGULAR[color.key]+" no puede ser mayor de <b>"+max+"</b>" +
-      (color.key === "d" ? " en valor absoluto" : "") +
-      ": los "+color.nombre.toLowerCase()+" son "+etiquetasDados(color)+".");
-    parrafosCara.push("Si era la suma de varios dados, escríbelos uno a uno " +
-      "separados por <b>+</b>" + (color.key === "d" ? " o <b>−</b>" : "") +
-      ", como "+color.ejemplo+", y cada cara quedará dentro de lo posible.");
+    var ceros = imposibles.filter(function(t){ return t === 0; });
+    var pasadas = imposibles.filter(function(t){ return t !== 0; });
+    if (ceros.length) {
+      parrafosCara.push(
+        "Has apuntado " + ceros.map(function(){
+          return "un <b>0</b>";
+        }).join(" y ") + " en "+color.nombre.toLowerCase()+". " +
+        "<b>Un dado no puede ser 0: los dados no tienen cara 0</b>" +
+        (color.key === "d"
+          ? ", y en los rojos tampoco: sus caras son <b>−1 a −3</b> y " +
+            "<b>4 a 6</b> en el d6, y <b>−1 a −4</b> y <b>5 a 8</b> en el d8"
+          : "") + ".");
+      parrafosCara.push("Si no tienes dados "+color.nombre.toLowerCase()+
+        " esta ronda, deja el campo <b>vacío</b> en vez de poner un 0.");
+    }
+    if (pasadas.length) {
+      parrafosCara.push(
+        "Has apuntado " + pasadas.map(function(t){
+          return "un <b>"+fmt(t)+"</b>";
+        }).join(" y ") + " en "+color.nombre.toLowerCase()+". " +
+        "Un dado "+SINGULAR[color.key]+" no puede ser mayor de <b>"+max+"</b>" +
+        (color.key === "d" ? " en valor absoluto" : "") +
+        ": los "+color.nombre.toLowerCase()+" son "+etiquetasDados(color)+".");
+      parrafosCara.push("Si era la suma de varios dados, escríbelos uno a uno " +
+        "separados por <b>+</b>" + (color.key === "d" ? " o <b>−</b>" : "") +
+        ", como "+color.ejemplo+", y cada cara quedará dentro de lo posible.");
+    }
   } else {
     parrafosCara.push("Ahora ya cuadra: ninguna cara de "+
-      color.nombre.toLowerCase()+" pasa de "+max+".");
+      color.nombre.toLowerCase()+" es 0 ni pasa de "+max+".");
   }
   parrafosCara.push(cierre);
   return { titulo: "Esa cara es imposible", parrafos: parrafosCara };
@@ -2167,7 +2393,7 @@ function htmlAlarma() {
     '<div class="reglas-cab"><div class="alarma-cab">' +
     '<span class="icono" aria-hidden="true">'+iconoAlarma(40)+'</span>' +
     '<div><h2 class="display">'+d.titulo+'</h2>' +
-    '<p>Ronda '+(hoja.rondaActual+1)+' de 10 · aviso, no bloqueo</p></div></div>' +
+    '<p>Ronda '+(hoja.rondaActual+1)+' de 10</p></div></div>' +
     '<button type="button" class="reglas-cerrar display" data-accion="cerrar-alarma" ' +
     'aria-label="Cerrar la alarma">✕</button></div>' +
     '<div class="alarma-cuerpo">' +
@@ -2183,7 +2409,9 @@ function htmlReglas() {
     '<p>Cómo puntúa cada dado, con las caras de la caja. Tú escribes cada cara —4+8+3, o 7−3−4 en los rojos— y la hoja multiplica.</p></div>' +
     '<button type="button" class="reglas-cerrar display" data-accion="cerrar-reglas" aria-label="Cerrar el recordatorio">✕</button></div>' +
     '<ul class="reglas">' + COLORES.map(function(c){
-      var h = '<li><div class="regla-cab">' + dados(c,42) +
+      var h = '<li id="regla-'+c.key+'"'+(reglaColor===c.key
+          ? ' class="enfocada" style="background:'+c.fondo+'2e"' : "") +
+        '><div class="regla-cab">' + dados(c,42) +
         (c.key==="c" ? dado(c,6,42,true) : "") +
         '<p class="titulo display">'+c.letra+'- '+c.regla+'<small>'+etiquetasDados(c)+
         (c.key==="c" ? " + jaspeado d6" : "")+'</small></p></div>' +
@@ -2223,8 +2451,7 @@ function htmlImagen() {
   }
   return '<div class="velo" id="velo-imagen" role="dialog" aria-modal="true" aria-label="Tu imagen del resumen">' +
     '<div class="imagen-hoja">' +
-    '<div class="imagen-cab"><div><h2 class="display">Tu imagen está lista</h2>' +
-    '<p>Sácala por donde tu navegador te deje, lista para WhatsApp o Telegram.</p></div>' +
+    '<div class="imagen-cab"><div><h2 class="display">Tu imagen está lista</h2></div>' +
     '<button type="button" class="imagen-cerrar display" data-accion="cerrar-imagen" aria-label="Cerrar la imagen">✕</button></div>' +
     '<img class="imagen-lista" src="'+imagenLista.url+'" alt="Resumen de Panda Royale'+
       (hoja.nombre.trim() ? " de "+esc(hoja.nombre.trim()) : "")+'">' +
@@ -2253,9 +2480,6 @@ function htmlImagen() {
       '<button type="button" class="btn-detalles display" id="btn-ver-detalles" ' +
         'data-accion="ver-detalles"'+(ultimoIntento ? "" : " hidden")+
         ' aria-label="Ver los detalles del error y de este navegador">Ver detalles</button></div>' +
-    '<p class="imagen-ayuda">Y la vía que no depende de ningún botón: ' +
-    '<strong>mantén pulsada la imagen</strong> y elige «Guardar imagen», «Copiar imagen» ' +
-    'o «Compartir» en el menú del navegador.</p>' +
     '</div></div>';
 }
 
@@ -2301,8 +2525,7 @@ function htmlDetalles() {
       '<button type="button" class="btn-copiar-detalles display" data-accion="copiar-detalles">' +
       '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>' +
       'Copiar detalles</button>' +
-      '<p class="detalles-aviso" id="detalles-aviso" role="status">Para pegarlos en un chat. ' +
-      'Si copiar también está bloqueado, el texto de arriba se puede seleccionar a mano.</p>' +
+      '<p class="detalles-aviso" id="detalles-aviso" role="status">Para pegarlos en un chat.</p>' +
     '</div></div></div>';
 }
 
@@ -2315,17 +2538,26 @@ function render() {
   var acumulado = totales.reduce(function(s,t){ return s+(t||0); },0);
   var jugadas = totales.filter(function(t){ return t!==null; }).length;
   var total = totales[i];
-  /* En modo resumen, repintar no mueve el scroll: abrir o cerrar el
-     «?» deja la guía arriba y el resumen abajo, donde estaban. */
+  /* En la guía, repintar no mueve el scroll: abrir o cerrar el «?»
+     deja la guía y el resumen donde estaban. */
   var scrollFase = faseGuiada !== null ? elScroll.scrollTop : null;
 
-  /* En modo resumen no va la cabecera ni la hoja de entrada: una sola
-     vista unificada —guía arriba, resumen debajo— en el scroll, y los
-     botones fijos abajo en el dock. */
+  /* Una sola vista de ronda con dos modos en la misma zona: la
+     cabecera, las pestañas y el selector de rondas van siempre, y
+     debajo, en el papel, o los campos para apuntar (modo editar) o
+     la guía compacta con el resumen (modo ver). Confirmar, volver a
+     una ronda confirmada o pulsar Editar solo cambia ese papel y el
+     dock; nada se pone en pantalla completa ni oculta los números. */
   var enResumen = resumen && vista === "ronda";
-  elContenido.innerHTML = (enResumen ? "" :
+  elContenido.innerHTML =
     '<header class="cabecera">' + panda() +
-      '<div><h1 class="display">Panda Royale</h1><p>Hoja de puntuación · apunta tus dados y ella suma</p></div></header>' +
+      '<div class="cabecera-titulo"><h1 class="display">Panda Royale</h1></div>' +
+      '<div class="nueva'+(confirmandoNueva ? ' confirmando' : '')+'">' + (confirmandoNueva
+        ? '<div class="confirmar-nueva"><span>¿Borrar esta hoja y empezar de cero?</span>' +
+          '<button type="button" class="btn-borrar" data-accion="nueva-si">Sí, hoja nueva</button>' +
+          '<button type="button" class="btn-cancelar" data-accion="nueva-no">Cancelar</button></div>'
+        : '<button type="button" class="enlace" data-accion="nueva">Empezar partida nueva</button>') +
+      '</div></header>' +
     '<div class="controles">' +
       '<div class="tabs" role="tablist" aria-label="Vista">' +
         '<button type="button" role="tab" data-accion="vista" data-v="ronda" aria-selected="'+(vista==="ronda")+'">Ronda</button>' +
@@ -2336,15 +2568,11 @@ function render() {
     '<div class="estado"><span>' +
       (jugadas===0 ? "Partida nueva · 10 rondas"
                    : 'Acumulado <b class="acum-num display tnum'+(acumulado<0?" neg":"")+'">'+fmt(acumulado)+'</b> · '+jugadas+"/10 rondas") +
-    '</span><span>' + (guardadoDisponible ? "Guardada en este móvil ✓" : "Sin guardado en este navegador") + '</span></div>') +
-    (enResumen ? htmlVistaUnificada(total, acumulado)
-      : (vista==="ronda" ? htmlRonda() : htmlHoja()) +
-        '<div class="nueva">' + (confirmandoNueva
-          ? '<div class="confirmar-nueva"><span>¿Borrar esta hoja y empezar de cero?</span>' +
-            '<button type="button" class="btn-borrar" data-accion="nueva-si">Sí, hoja nueva</button>' +
-            '<button type="button" class="btn-cancelar" data-accion="nueva-no">Cancelar</button></div>'
-          : '<button type="button" class="enlace" data-accion="nueva">Empezar partida nueva</button>') +
-        '</div>');
+    '</span>' + (guardadoDisponible ? "" : '<span>Sin guardado en este navegador</span>') + '</div>' +
+    (vista === "ronda"
+      ? htmlSelectorRondas(totales) +
+        (enResumen ? htmlVistaUnificada(total, acumulado) : htmlRonda())
+      : htmlHoja());
 
   /* La barra aparece en cuanto hay un dado apuntado en la ronda; al
      aparecer empuja el dock hacia arriba, así que el campo abierto se
@@ -2356,17 +2584,15 @@ function render() {
   /* Abajo, acoplado en el flujo y sin tapar nada: la barra de dados
      jugados encima del teclado cuando hay un campo abierto, y siempre
      los botones —Atrás / Confirmar al introducir; Editar / Atrás /
-     Siguiente en la vista unificada—. */
+     Siguiente en modo ver—. */
   elDock.innerHTML = vista !== "ronda" ?
     '<div class="dock-wrap dock-exportar">' +
       '<button type="button" class="btn-exportar display" data-accion="exportar"'+(exportando?" disabled":"")+' aria-label="Exportar imagen del resumen para compartir en WhatsApp o Telegram">' +
       '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13"/><path d="m7 8 5-5 5 5"/><path d="M5 13H4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a2 2 0 0 0-2-2h-1"/></svg>' +
       (exportando ? "Preparando imagen…" : "Exportar imagen") + '</button>' +
-      '<p class="exportar-nota'+(exportBien?" bien":"")+'" role="status">' +
-      (exportEstado || (hoja.nombre.trim()
-        ? "Un PNG con tu nombre y la tabla, listo para WhatsApp o Telegram."
-        : "Pon tu nombre arriba y saldrá en la imagen, lista para WhatsApp o Telegram.")) +
-      '</p>' +
+      (exportEstado
+        ? '<p class="exportar-nota'+(exportBien?" bien":"")+'" role="status">'+exportEstado+'</p>'
+        : "") +
       (exportEstado && ultimoIntento
         ? '<div class="exportar-detalles"><button type="button" class="btn-detalles display" ' +
           'data-accion="ver-detalles" aria-label="Ver los detalles del error y de este navegador">Ver detalles</button></div>'
@@ -2377,9 +2603,8 @@ function render() {
     (campo ? htmlTeclado() : "") +
     '<div class="dock-wrap dock-botones'+(campo?" con-teclado":"")+'">' +
       '<button type="button" class="btn-atras display" data-accion="atras" aria-label="Ronda anterior"'+(i===0?" disabled":"")+'>← Atrás</button>' +
-      '<button type="button" class="btn-confirmar display" data-accion="confirmar">' +
-        "Confirmar ronda "+(i+1)+(total!==null?" · "+fmt(total):"") +
-      '</button></div>';
+      htmlConfirmar(total) +
+      '</div>';
 
   elModal.innerHTML = (imagenLista && imagenVisible ? htmlImagen()
                      : verDetalleFase && faseGuiada !== null ? htmlDetalleFase()
@@ -3024,8 +3249,7 @@ function avisarImagen(texto, bien) {
   el.hidden = false;
   try { el.scrollIntoView({ block:"nearest" }); } catch (e) {}
 }
-var AVISO_RESPALDO = " Prueba «Abrir imagen» y guárdala desde la pestaña nueva, " +
-  "o mantén pulsada la imagen de arriba y elige «Guardar imagen».";
+var AVISO_RESPALDO = " Mantén pulsada la imagen y elige «Guardar imagen».";
 
 function compartirImagen() {
   if (!imagenLista || !imagenLista.datos) return;
@@ -3043,13 +3267,11 @@ function compartirImagen() {
   }
   function cancelado() {
     terminar("el menú de compartir se cerró sin enviar la imagen", false,
-      "Has cerrado el menú de compartir sin enviarla. " +
-      "La imagen sigue aquí, por si quieres descargarla o copiarla.");
+      "Compartir cancelado.");
   }
   function bloqueado() {
     terminar("los dos intentos de compartir fueron rechazados", true,
-      "Tu navegador no ha dejado abrir el menú de compartir —pasa en Brave " +
-      "y cuando la hoja vive dentro de otra app—." + AVISO_RESPALDO);
+      "No se pudo compartir." + AVISO_RESPALDO);
   }
   function intentar(carga, etiqueta, siBien, siFalla) {
     function fallo(e) {
@@ -3068,12 +3290,11 @@ function compartirImagen() {
      el PNG solo, y los dos errores quedan en los detalles. */
   intentar(datos, "con título y texto", function(){
     terminar("el menú de compartir se completó a la primera", false,
-      "El menú de compartir se ha completado ✓", true);
+      "Compartido ✓", true);
   }, function(){
     intentar({ files: datos.files }, "con el PNG a secas", function(){
       terminar("el primer intento, con título y texto, fue rechazado; el segundo, con el PNG a secas, sí se completó", false,
-        "Compartido con el PNG a secas ✓ El navegador rechazó el primer intento, " +
-        "el que llevaba título y texto; ese error está en los detalles.", true);
+        "Compartido ✓", true);
     }, bloqueado);
   });
 }
@@ -3099,9 +3320,7 @@ function avisarDescarga() {
       "negándose a bajar un data: grande. En el informe se ve si la hoja corre en un iframe o en una " +
       "webview, si localStorage también está cortado —eso delata el sandbox— y cuánto pesa el enlace."
   }, contextoNavegador());
-  avisarImagen("Descarga pedida: mira si tu navegador muestra el aviso o si el PNG " +
-    "está ya en Descargas. Si no aparece nada, la ha bloqueado en silencio " +
-    "—Brave y las páginas dentro de otra app lo hacen—." + AVISO_RESPALDO);
+  avisarImagen("Descarga pedida: si no aparece en Descargas," + AVISO_RESPALDO);
 }
 function abrirImagen() {
   if (!imagenLista) return;
@@ -3118,8 +3337,7 @@ function abrirImagen() {
       significa: "las pestañas nuevas sí están permitidas aquí, así que si la descarga no iba, " +
         "el bloqueo es de las descargas y no de las ventanas."
     }, contexto);
-    avisarImagen("Imagen abierta en una pestaña nueva: mantenla pulsada allí y elige " +
-      "«Guardar imagen» o «Compartir».", true);
+    avisarImagen("Abierta en una pestaña nueva ✓", true);
   } else {
     registrarIntento({
       accion: "Abrir imagen",
@@ -3131,8 +3349,7 @@ function abrirImagen() {
         : "devolver null es la forma silenciosa de bloquear una ventana: el bloqueador de ventanas " +
           "emergentes, un iframe con sandbox sin allow-popups, o una webview que no sabe abrir pestañas."
     }, contexto);
-    avisarImagen("Tu navegador ha bloqueado la pestaña nueva. Mantén pulsada la imagen " +
-      "de arriba y elige «Guardar imagen» o «Copiar imagen» en su menú.");
+    avisarImagen("Pestaña nueva bloqueada." + AVISO_RESPALDO);
   }
 }
 function copiarImagen() {
@@ -3148,7 +3365,7 @@ function copiarImagen() {
       significa: falta ? "a este navegador le falta la pieza para copiar imágenes, o la página que " +
         "contiene a la hoja no le delega clipboard-write. Copiar texto puede seguir yendo, que es otra vía." : ""
     }, contexto);
-    avisarImagen("Tu navegador no ha dejado copiar la imagen al portapapeles." + AVISO_RESPALDO);
+    avisarImagen("No se pudo copiar la imagen." + AVISO_RESPALDO);
   }
   if (!navigator.clipboard || !navigator.clipboard.write || !window.ClipboardItem) {
     fallo(null, "ni se pudo intentar: falta " +
@@ -3166,7 +3383,7 @@ function copiarImagen() {
         significa: "el portapapeles sí está permitido aquí; si compartir o descargar no iban, " +
           "el bloqueo es solo de esas dos vías."
       }, contexto);
-      avisarImagen("Imagen copiada ✓ Pégala en el chat de WhatsApp o Telegram.", true);
+      avisarImagen("Imagen copiada ✓", true);
     }, function(e){ fallo(e); });
   } catch (e) { fallo(e); }
 }
@@ -3209,17 +3426,14 @@ function copiarDetalles() {
       bien = document.execCommand("copy");
     } catch (e) { error = e; }
     document.body.removeChild(area);
-    if (bien) { avisar("Detalles copiados ✓ Pégalos en el chat.", true); return; }
+    if (bien) { avisar("Detalles copiados ✓", true); return; }
     seleccionarInforme();
-    var d = error ? describirError(error) : null;
-    avisar("Este navegador tampoco deja copiar texto" +
-      (d ? " ("+d.nombre+(d.mensaje ? ": "+d.mensaje : "")+")" : "") +
-      ". El informe ha quedado seleccionado: mantenlo pulsado y elige «Copiar».");
+    avisar("No se pudo copiar. El informe está seleccionado: mantenlo pulsado y elige «Copiar».");
   }
   if (navigator.clipboard && navigator.clipboard.writeText) {
     try {
       navigator.clipboard.writeText(texto).then(function(){
-        avisar("Detalles copiados ✓ Pégalos en el chat.", true);
+        avisar("Detalles copiados ✓", true);
       }, function(e){ respaldo(e); });
       return;
     } catch (e) { respaldo(e); return; }
@@ -3246,9 +3460,21 @@ function cerrarDetalles() {
   modoHistorial = "replace";
   render();
 }
+/* Al abrir «¿Cómo puntúa?» desde el icono de un color, su detalle
+   queda a la vista sin tener que bajar hasta él. */
+function llevarReglaALaVista() {
+  if (!verReglas || !reglaColor) return;
+  var el = document.getElementById("regla-"+reglaColor);
+  if (!el) return;
+  var hojaEl = el.closest(".reglas-hoja");
+  if (!hojaEl) return;
+  hojaEl.scrollTop += el.getBoundingClientRect().top -
+    hojaEl.getBoundingClientRect().top - 10;
+}
 function cerrarReglas() {
   if (retrocederHistorial()) return;
   verReglas = false;
+  reglaColor = null;
   modoHistorial = "replace";
   render();
 }
@@ -3334,7 +3560,10 @@ document.addEventListener("click", function(e){
     return;
   }
   var accion = el.getAttribute("data-accion");
-  if (accion==="vista") { campo=null; resumen=false; faseGuiada=null; verDetalleFase=false; alarmaAbierta=null; campoAntesResumen=null; exportEstado=""; exportBien=false; vista=el.getAttribute("data-v"); render(); irArriba(); }
+  /* La pestaña «Ronda» se ve también en modo ver: tocarla estando ya
+     en la ronda no debe apagar la guía ni salir del resumen */
+  if (accion==="vista" && resumen && el.getAttribute("data-v")==="ronda") { /* ya estás en la ronda */ }
+  else if (accion==="vista") { verDetalleFase=false; alarmaAbierta=null; exportEstado=""; exportBien=false; vista=el.getAttribute("data-v"); if (vista==="ronda") entrarEnRonda(); else { campo=null; resumen=false; faseGuiada=null; campoAntesResumen=null; } render(); irArriba(); }
   else if (accion==="exportar") exportarImagen();
   else if (accion==="compartir-imagen") compartirImagen();
   /* Sin preventDefault: la descarga la hace el propio enlace */
@@ -3345,7 +3574,12 @@ document.addEventListener("click", function(e){
   else if (accion==="ver-detalles") { if (ultimoIntento) { verDetalles=true; render(); } }
   else if (accion==="cerrar-detalles") cerrarDetalles();
   else if (accion==="copiar-detalles") copiarDetalles();
-  else if (accion==="reglas") { campo=null; verReglas=true; render(); }
+  else if (accion==="reglas") {
+    campo=null;
+    var colorRegla = el.getAttribute("data-color");
+    reglaColor = /^[a-g]$/.test(colorRegla || "") ? colorRegla : null;
+    verReglas=true; render(); llevarReglaALaVista();
+  }
   else if (accion==="cerrar-reglas") cerrarReglas();
   else if (accion==="fase-siguiente") siguienteFase();
   else if (accion==="fase-ir") irAFase(Number(el.getAttribute("data-k")));
@@ -3374,6 +3608,7 @@ document.addEventListener("click", function(e){
        primer paso de una partida nueva: los pasos de la anterior
        quedan caducados y atrás los salta para salir de la hoja. */
     campo=null; resumen=false; faseGuiada=null; verDetalleFase=false; alarmaAbierta=null;
+    verReglas=false; reglaColor=null;
     campoAntesResumen=null;
     borrarGuardado(); hoja=hojaNueva(hoja.nombre);
     confirmandoNueva=false; vista="ronda";
