@@ -249,9 +249,48 @@
   tbody td.suma { padding-right: 0; text-align: right; font-size: 18px; font-weight: 800; }
   tbody td .mini-x2 { vertical-align: super; font-size: 9px; color: #2c5f92; }
   .tabla-nota { margin: 8px 0 0; font-size: 12px; color: #6e675a; }
+  tbody td.lider-col { background: rgba(242,194,48,.32); }
+
+  /* Estadísticas al final de la partida: puntos de cada color en las
+     10 rondas, de mayor a menor, con el que más ha hecho destacado */
+  .estadisticas { margin-top: 18px; border-top: 2px solid rgba(38,36,29,.7); padding-top: 14px; }
+  .estadisticas-cab { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .estadisticas-cab h3 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.01em; }
+  .estadisticas-cab p { margin: 0; font-size: 12px; color: #6e675a; text-align: right; }
+  ul.estadisticas-lista { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; }
+  .estadistica-fila {
+    display: grid; grid-template-columns: 20px 30px minmax(0,1fr) auto; align-items: center; gap: 10px;
+    padding: 7px 10px; border-radius: 12px; border: 1.5px solid transparent;
+  }
+  .estadistica-fila.lider { background: rgba(242,194,48,.3); border-color: #c99a12; }
+  .estadistica-pos { text-align: center; font-size: 14px; font-weight: 800; color: #6e675a; }
+  .estadistica-fila.lider .estadistica-pos { color: #7a5c00; }
+  .estadistica-chip {
+    display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px;
+    font-size: 15px; font-weight: 800;
+  }
+  .estadistica-info { min-width: 0; }
+  .estadistica-nombre {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
+    font-size: 15px; font-weight: 700; line-height: 1.2;
+  }
+  .lider-badge {
+    border-radius: 999px; background: #26241d; color: #f2c230; padding: 2px 9px;
+    font-size: 11px; font-weight: 800; letter-spacing: .02em; white-space: nowrap;
+  }
+  .estadistica-barra {
+    display: block; margin-top: 5px; height: 8px; border-radius: 999px;
+    background: rgba(90,78,50,.14); overflow: hidden;
+  }
+  .estadistica-barra span {
+    display: block; height: 100%; border-radius: 999px;
+    box-shadow: inset 0 0 0 1px rgba(90,78,50,.35);
+  }
+  .estadistica-pts { font-size: 22px; font-weight: 800; }
+  .estadistica-pts.neg { color: #ab3325; }
 
   /* Partida nueva */
-  .nueva { margin-top: 20px; display: flex; justify-content: center; }
+  .nueva { margin-top: 20px; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 8px; }
   .nueva .enlace {
     border-radius: 999px; padding: 8px 16px; min-height: 36px; font-size: 14px; font-weight: 500; color: #9aa78c;
     text-decoration: underline; text-decoration-color: rgba(154,167,140,.5); text-underline-offset: 4px;
@@ -334,6 +373,89 @@
   }
   .btn-confirmar:active { transform: translateY(1px); }
   .con-teclado .btn-atras, .con-teclado .btn-confirmar { height: 44px; }
+
+  /* Barra de resumen en vivo: acoplada en el dock, encima del teclado de
+     dados, para que nunca la tape. La hoja hace scroll por encima de
+     ella y el teclado queda debajo. */
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  .barra-resumen {
+    background: #20261d; border-top: 1px solid rgba(242,194,48,.4);
+    border-bottom: 1px solid rgba(0,0,0,.45);
+  }
+  .barra-fila { display: flex; align-items: center; gap: 10px; padding-top: 7px; padding-bottom: 7px; }
+  .barra-dados {
+    flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 5px 7px;
+  }
+  .mini-grupo { display: inline-flex; align-items: center; }
+  .mini-grupo svg + svg { margin-left: -6px; }
+  /* Con la cara dentro, los dados no se solapan: taparían el valor */
+  .mini-grupo.con-valores svg + svg { margin-left: 2px; }
+  .mini-mas { margin-left: 3px; font-size: 12px; font-weight: 800; color: #e8ecdc; }
+  .mini-x2 { margin-left: 3px; font-size: 10px; font-weight: 800; color: #a9ccec; }
+
+  /* Al confirmar, la barra se expande a este resumen en la misma zona
+     inferior: dados y puntos por color, total de la ronda y de la
+     partida, y Editar para volver a la entrada tal como estaba. */
+  .resumen-ronda { background: #20261d; border-top: 1px solid rgba(242,194,48,.4); }
+  .resumen-ronda .dock-wrap { padding-top: 10px; padding-bottom: 10px; }
+  .resumen-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .resumen-cab h2 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.01em; color: #f4ecd8; }
+  .resumen-cab h2 .ok { color: #a8d08d; }
+  .resumen-amarillos {
+    display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+    border: 1px solid rgba(242,194,48,.45); background: rgba(242,194,48,.13);
+    border-radius: 999px; padding: 4px 11px 4px 7px; font-size: 13px; color: #f2e2ac;
+  }
+  .resumen-amarillos b { font-size: 16px; font-weight: 800; color: #f2c230; }
+  .resumen-amarillos b.neg { color: #ff9d8f; }
+  ul.resumen-colores { list-style: none; margin: 6px 0 0; padding: 0; }
+  .resumen-colores li {
+    display: flex; align-items: center; gap: 10px; padding: 3.5px 0;
+    border-bottom: 1px solid rgba(201,210,186,.13); color: #e8ecdc;
+  }
+  .resumen-colores li:last-child { border-bottom: 0; }
+  .resumen-colores li.vacio { opacity: .42; }
+  .resumen-dados { flex: 0 0 60px; display: flex; align-items: center; }
+  .resumen-info { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; }
+  .resumen-nombre { flex: 0 0 102px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .resumen-valores {
+    flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 14px; font-weight: 600; color: #c9d2ba;
+  }
+  .resumen-pts { flex: 0 0 46px; text-align: right; font-size: 18px; font-weight: 800; color: #f4ecd8; }
+  .resumen-pts.neg { color: #ff9d8f; }
+  @media (max-width: 380px) {
+    .resumen-nombre { flex-basis: 92px; font-size: 12.5px; }
+    .resumen-valores { font-size: 13px; }
+    .resumen-dados { flex-basis: 54px; }
+  }
+  .resumen-totales { display: flex; gap: 8px; margin-top: 9px; }
+  .resumen-totales > div {
+    flex: 1; min-width: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+    border: 1px solid rgba(201,210,186,.25); border-radius: 12px; padding: 7px 12px;
+    background: rgba(244,236,216,.06);
+  }
+  .resumen-totales .partida { border-color: rgba(242,194,48,.5); background: rgba(242,194,48,.13); }
+  .resumen-totales span {
+    font-size: 10px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: #9aa78c;
+  }
+  .resumen-totales b { font-size: 29px; line-height: 1; font-weight: 800; color: #f4ecd8; }
+  .resumen-totales .partida b { color: #f2c230; }
+  .resumen-totales b.neg, .resumen-totales .partida b.neg { color: #ff9d8f; }
+  .resumen-botones { display: flex; gap: 8px; margin-top: 10px; }
+  .btn-editar {
+    flex: 0 0 36%; height: 50px; border-radius: 999px; border: 1px solid rgba(201,210,186,.45);
+    font-size: 16px; font-weight: 800; color: #e8ecdc;
+  }
+  .btn-seguir {
+    flex: 1; min-width: 0; height: 50px; border-radius: 999px; background: #f2c230; padding: 0 12px;
+    font-size: 17px; font-weight: 800; color: #3a2c00; box-shadow: 0 4px 14px rgba(242,194,48,.35);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .btn-editar:active, .btn-seguir:active { transform: translateY(1px); }
 
   /* Exportar la imagen del resumen, en el dock de la hoja completa */
   .dock-exportar { padding-top: 10px; padding-bottom: 10px; }
@@ -528,9 +650,13 @@ function hojaNueva(nombre) {
 
 /* Expresiones: cada campo acepta los dados uno a uno. «4+8+3» da 15 y en
    los rojos «7-3-4» da 0, porque la mitad inferior de sus caras resta.
+   Solo los rojos pueden restar: en los demás colores un «−» que entre
+   por cualquier vía (teclado del sistema, pegado, partida guardada) se
+   trata como «+», para que ningún dado reste fuera de los rojos.
    Un operador a medio escribir («4+») vale lo escrito hasta ahí. */
-function limpiarExpresion(valor) {
+function limpiarExpresion(valor, permitirNegativo) {
   var s = String(valor).replace(/−/g,"-").replace(/[^0-9+\-]/g,"");
+  if (!permitirNegativo) s = s.replace(/-/g,"+");
   s = s.replace(/[+\-]{2,}/g, function(m){ return m.charAt(m.length-1); });
   if (s.charAt(0) === "+") s = s.slice(1);
   return s.slice(0,48);
@@ -622,7 +748,7 @@ function cargarGuardado() {
     r = (r && typeof r === "object") ? r : {};
     var limpia = rondaVacia();
     ["a","b","c","d","e","f","g"].forEach(function(k){
-      limpia[k] = typeof r[k] === "string" ? limpiarExpresion(r[k]) : "";
+      limpia[k] = typeof r[k] === "string" ? limpiarExpresion(r[k], k === "d") : "";
     });
     limpia.rojos = typeof r.rojos === "string" ? r.rojos.replace(/[^0-9]/g,"").slice(0,2) : "";
     /* Partidas guardadas antes de contar el dado suelto: si los rojos
@@ -724,6 +850,111 @@ function dados(color, size) {
   return '<span class="dados" aria-hidden="true">' +
     color.dados.map(function(d){ return dado(color, d.caras, size); }).join("") + '</span>';
 }
+
+/* Dado pequeño para la barra y el resumen, con su color y, en la barra,
+   la cara que salió dentro: «5+3» en azules son dos dados azules, uno
+   con un 5 y otro con un 3. Sin valor (un color sin dados, o rojos cuyo
+   nº se corrigió a mano y no se pueden repartir) lleva solo un punto. */
+function dadoMini(color, fantasma, valor, size) {
+  size = size || 17;
+  var dentro;
+  if (valor === null || valor === undefined) {
+    dentro = '<circle cx="20" cy="20" r="4.4" fill="'+color.tinta+'" opacity="0.85"/>';
+  } else {
+    var texto = fmt(valor);
+    var letra = texto.length <= 1 ? 20 : texto.length === 2 ? 16 : texto.length === 3 ? 13 : 11;
+    dentro = '<text x="20" y="21" text-anchor="middle" dominant-baseline="central" ' +
+      'fill="'+color.tinta+'" font-size="'+letra+'" font-weight="800" ' +
+      'style="font-family:\'Bricolage Grotesque\',system-ui,sans-serif">'+texto+'</text>';
+  }
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 40 40" aria-hidden="true" ' +
+    'style="flex-shrink:0' + (fantasma ? ";opacity:.18" : "") + '">' +
+    '<rect x="3" y="3" width="34" height="34" rx="9" fill="'+color.fondo+'" ' +
+    'stroke="'+color.borde+'" stroke-width="2.4"/>' + dentro + '</svg>';
+}
+/* Los términos de una expresión, con signo: «7-3-4» → [7,-3,-4] */
+function terminosDe(s) {
+  return (String(s).match(/[+\-]?\d+/g) || []).map(Number);
+}
+var SINGULAR = { a:"amarillo", b:"morado", c:"azul", d:"rojo",
+                 e:"verde", f:"blanco", g:"rosa" };
+function etiquetaDados(color, cantidad) {
+  return cantidad === 1 ? "1 "+SINGULAR[color.key]
+                        : cantidad+" "+color.nombre.toLowerCase();
+}
+/* Cuántos dados hay apuntados de un color: los términos de la expresión
+   («5+3», dos), salvo en los rojos, donde manda el nº de dados si está
+   apuntado o corregido a mano («12» con 3 rojos son tres dados). */
+function conteoDados(r, color) {
+  if (color.key === "d") {
+    var n = num(r.rojos);
+    if (n !== null) return n;
+  }
+  return evaluar(r[color.key]).terminos;
+}
+function hayDados(r) {
+  return COLORES.some(function(c){ return conteoDados(r, c) > 0; });
+}
+/* Ronda completa: los 7 colores tienen al menos un dado escrito. Se mira
+   la expresión y no el conteo, para que un nº de rojos suelto sin caras
+   no cuente como dado jugado. */
+function rondaCompleta(r) {
+  return COLORES.every(function(c){ return evaluar(r[c.key]).terminos >= 1; });
+}
+/* Puntos de cada color en toda la partida, de mayor a menor (a igualdad,
+   en orden A–G). El líder es el de más puntos; si empatan varios, lo son
+   todos, y si todos van igual o aún no hay puntos, no se destaca ninguno. */
+function estadisticasColores() {
+  var lista = COLORES.map(function(color, orden){
+    var pts = hoja.rondas.reduce(function(s, r){ return s + (puntos(r)[color.key] || 0); }, 0);
+    return { color: color, puntos: pts, orden: orden };
+  });
+  var ordenadas = lista.slice().sort(function(x, y){
+    return (y.puntos - x.puntos) || (x.orden - y.orden);
+  });
+  var max = ordenadas[0].puntos, min = ordenadas[ordenadas.length-1].puntos;
+  var hayPuntos = hoja.rondas.some(function(r){ return totalRonda(r) !== null; });
+  var lideres = (hayPuntos && max > min)
+    ? ordenadas.filter(function(s){ return s.puntos === max; })
+        .map(function(s){ return s.color.key; })
+    : [];
+  return { ordenadas: ordenadas, max: max, lideres: lideres };
+}
+/* Un color en miniatura: un dado fantasma si no hay ninguno y tantos
+   dados como apuntados, cada uno con su cara en la barra (en el resumen
+   los valores ya van escritos al lado). Si hay muchos, se enseñan los
+   primeros y el resto como «+N» —o «×N» sin valores—, para que la barra
+   no se coma la pantalla con una ronda de muchos dados. En los rojos,
+   si el nº corregido a mano es menor que los términos escritos no se
+   puede saber qué cara es de cada dado y van genéricos; si es mayor,
+   los términos llevan su cara y los dados de más van genéricos. */
+function miniDados(r, color, conValores) {
+  var cantidad = conteoDados(r, color);
+  var terminos = terminosDe(r[color.key]);
+  var size = conValores ? 19 : 17;
+  var iconos = "";
+  if (cantidad === 0) {
+    iconos = dadoMini(color, true, null, size);
+  } else {
+    var maxIconos = conValores ? 5 : 4;
+    var mostrar = cantidad <= maxIconos ? cantidad : maxIconos - 1;
+    for (var k = 0; k < mostrar; k++) {
+      var valor = (conValores && cantidad >= terminos.length && k < terminos.length)
+        ? terminos[k] : null;
+      iconos += dadoMini(color, false, valor, size);
+    }
+    if (cantidad > maxIconos)
+      iconos += '<span class="mini-mas display tnum">' +
+        (conValores ? "+"+(cantidad-mostrar) : "×"+cantidad) + '</span>';
+  }
+  if (color.key === "c" && r.jaspeado)
+    iconos += '<span class="mini-x2 display">×2</span>';
+  var etiqueta = etiquetaDados(color, cantidad) +
+    (conValores && terminos.length && cantidad >= terminos.length
+      ? ": "+terminos.map(fmt).join(", ") : "");
+  return '<span class="mini-grupo'+(conValores?" con-valores":"")+'" title="'+etiqueta+'">' +
+    '<span class="sr-only">'+etiqueta+'</span>' + iconos + '</span>';
+}
 function panda() {
   return '<svg width="40" height="40" viewBox="0 0 48 48" aria-hidden="true" style="flex-shrink:0">' +
     '<circle cx="10" cy="10" r="8" fill="#26241d"/><circle cx="38" cy="10" r="8" fill="#26241d"/>' +
@@ -742,6 +973,11 @@ var hoja = guardado ? guardado.hoja : hojaNueva();
 var vista = guardado ? guardado.vista : "ronda";   /* "ronda" | "hoja" */
 var verReglas = false;
 var confirmandoNueva = false;
+var resumen = false;          /* resumen amplio de la ronda recién confirmada */
+var campoAntesResumen = null; /* campo que estaba abierto al confirmar, para Editar */
+var resumenSuprimido = false; /* editando una ronda completa: que el resumen no salte solo */
+var temporizadorResumen = null; /* salto al resumen al completarse la ronda */
+var barraVisible = false;     /* si la barra en vivo estaba en el último pintado */
 var campo = null;             /* campo abierto en el teclado de dados */
 var cursorCampo = null;       /* posición del cursor en ese campo; null = al final */
 var cursorFinCampo = null;    /* fin de la selección, si hay un trozo marcado */
@@ -764,7 +1000,7 @@ function irArriba(){ elScroll.scrollTop = 0; }
 
 function limpiarCampo(c, crudo) {
   return c === "rojos" ? String(crudo).replace(/[^0-9]/g,"").slice(0,2)
-                       : limpiarExpresion(crudo);
+                       : limpiarExpresion(crudo, c === "d");
 }
 function escribir(c, crudo) {
   var r = rondaActual();
@@ -788,6 +1024,8 @@ function escribir(c, crudo) {
    calcula sobre el trozo ya limpio de delante del cursor. */
 function editarCampo(t) {
   if (!campo) return;
+  /* Solo los rojos restan: fuera de ellos, la tecla «−» no inserta nada */
+  if (t === "-" && campo !== "d") return;
   var actual = rondaActual()[campo];
   var pos = cursorCampo === null ? actual.length
           : Math.max(0, Math.min(cursorCampo, actual.length));
@@ -832,6 +1070,13 @@ function recogerCursor() {
   }
 }
 function abrirCampo(c, pos, fin) {
+  /* Tocar un campo con el resumen abierto es editar: se vuelve a la entrada.
+     Y si la ronda ya está completa, tocar un campo también es editarla:
+     el resumen automático queda suprimido hasta confirmar a mano o
+     cambiar de ronda o de vista. */
+  if (resumen || rondaCompleta(rondaActual())) resumenSuprimido = true;
+  cancelarResumenAutomatico();
+  if (resumen) { resumen = false; campoAntesResumen = null; }
   if (campo === c) return;
   campo = c;
   cursorCampo = typeof pos === "number" ? pos : null;
@@ -872,6 +1117,13 @@ function indiceDesdeToque(el, clientX) {
 }
 function siguienteCampo() {
   if (!campo) return;
+  /* Con la ronda completa, «Siguiente»/«Listo» ya no recorre campos:
+     muestra el resumen directamente, sin esperar a Confirmar. Si se está
+     editando una ronda completa, sigue recorriendo como siempre. */
+  if (!resumenSuprimido && rondaCompleta(rondaActual())) {
+    mostrarResumenAutomatico();
+    return;
+  }
   var pos = ORDEN_CAMPOS.indexOf(campo);
   var destino = ORDEN_CAMPOS[pos+1] || null;
   if (destino === "rojos" && rondaActual().rojos !== "") destino = "e";
@@ -883,18 +1135,80 @@ function siguienteCampo() {
 }
 function irA(j) {
   campo = null;
+  resumen = false;
+  campoAntesResumen = null;
+  resumenSuprimido = false;
   hoja.rondaActual = Math.max(0, Math.min(9, j));
   vista = "ronda";
   render();
   irArriba();
+  /* Saltar a una ronda ya completa muestra su resumen directamente */
+  mostrarResumenAutomatico();
 }
+/* Confirmar ya no salta de ronda: la barra se reemplaza por el resumen
+   amplio de esta ronda —total y amarillos a la vista para el orden de
+   juego— y desde ahí se edita o se sigue a la siguiente. */
 function confirmar() {
+  cancelarResumenAutomatico();
+  resumenSuprimido = false;
+  campoAntesResumen = campo;
   campo = null;
   rondaActual().confirmada = true;
+  resumen = true;
+  render();
+  irArriba();
+}
+/* Cuando la ronda está completa —los 7 colores con al menos un dado— el
+   resumen se muestra directamente, sin esperar a pulsar Confirmar, y la
+   ronda queda confirmada. Se deja un breve margen tras la última tecla
+   para poder terminar de escribir una cara de dos cifras (un 12 rosa, un
+   17 verde) o añadir otro dado con + sin que el resumen interrumpa a
+   mitad; pulsar «Siguiente»/«Listo» o cerrar el teclado lo muestra al
+   momento. Editar desde el resumen suprime el salto automático, para
+   poder corregir la ronda completa sin que rebote. */
+function cancelarResumenAutomatico() {
+  if (temporizadorResumen !== null) {
+    clearTimeout(temporizadorResumen);
+    temporizadorResumen = null;
+  }
+}
+function mostrarResumenAutomatico() {
+  cancelarResumenAutomatico();
+  if (vista !== "ronda" || resumen || resumenSuprimido ||
+      !rondaCompleta(rondaActual())) return;
+  confirmar();
+}
+function programarResumenAutomatico() {
+  cancelarResumenAutomatico();
+  if (vista !== "ronda" || resumen || resumenSuprimido ||
+      !rondaCompleta(rondaActual())) return;
+  temporizadorResumen = setTimeout(function(){
+    temporizadorResumen = null;
+    mostrarResumenAutomatico();
+  }, 800);
+}
+function editarResumen() {
+  cancelarResumenAutomatico();
+  resumenSuprimido = true;
+  resumen = false;
+  campo = campoAntesResumen;
+  campoAntesResumen = null;
+  cursorCampo = null;
+  cursorFinCampo = null;
+  llevarCampoALaVista = !!campo;
+  render();
+}
+function seguirResumen() {
+  cancelarResumenAutomatico();
+  resumenSuprimido = false;
+  resumen = false;
+  campoAntesResumen = null;
+  campo = null;
   if (hoja.rondaActual < 9) hoja.rondaActual += 1;
   else vista = "hoja";
   render();
   irArriba();
+  mostrarResumenAutomatico();
 }
 
 /* ── Pintado ────────────────────────────────────────────────────────── */
@@ -989,16 +1303,48 @@ function htmlRonda() {
     '</p>';
 }
 
+/* Estadísticas de fin de partida: cuántos puntos ha hecho cada color en
+   las 10 rondas, ordenados de mayor a menor y con el color que más
+   puntos ha hecho destacado. */
+function htmlEstadisticas() {
+  var est = estadisticasColores();
+  var filas = est.ordenadas.map(function(s, idx){
+    var c = s.color, lider = est.lideres.indexOf(c.key) !== -1;
+    var ancho = est.max > 0
+      ? Math.max(0, Math.min(100, s.puntos / est.max * 100)) : 0;
+    return '<li class="estadistica-fila'+(lider?" lider":"")+'">' +
+      '<span class="estadistica-pos display tnum" aria-hidden="true">'+(idx+1)+'</span>' +
+      '<span class="estadistica-chip display" aria-hidden="true" style="background:'+c.fondo+
+        ';border:1.5px solid '+c.borde+';color:'+((c.key==="f"||c.key==="a")?"#3a382f":"#fffdf5")+'">'+c.letra+'</span>' +
+      '<span class="estadistica-info"><span class="estadistica-nombre">'+c.nombre +
+        (lider ? '<span class="lider-badge">★ Más puntos</span>' : "") + '</span>' +
+        '<span class="estadistica-barra" aria-hidden="true"><span style="width:'+ancho.toFixed(1)+'%;background:'+c.fondo+'"></span></span></span>' +
+      '<b class="estadistica-pts display tnum'+(s.puntos<0?" neg":"")+'" aria-label="'+
+        c.nombre+', '+fmt(s.puntos)+' puntos en la partida'+(lider?", el color con más puntos":"")+'">'+
+        fmt(s.puntos)+'</b></li>';
+  }).join("");
+  return '<section class="estadisticas" aria-label="Estadísticas: puntos de cada color en la partida, de mayor a menor">' +
+    '<div class="estadisticas-cab"><h3 class="display">Estadísticas</h3>' +
+    '<p>Puntos por color en las 10 rondas</p></div>' +
+    '<ul class="estadisticas-lista">'+filas+'</ul></section>';
+}
+
 function htmlHoja() {
   var i = hoja.rondaActual;
   var totales = hoja.rondas.map(totalRonda);
   var acumulado = totales.reduce(function(s,t){ return s+(t||0); },0);
   var jugadas = totales.filter(function(t){ return t!==null; }).length;
   var terminada = hoja.rondas.every(function(r){ return r.confirmada; });
+  /* Al terminar, la columna del color con más puntos también se resalta
+     en la tabla, como en la imagen exportada */
+  var lideres = terminada ? estadisticasColores().lideres : [];
 
   var cabecera = '<tr><th class="ronda-lab">Ronda</th>' + COLORES.map(function(c){
-    return '<th><span class="chip display" title="'+c.nombre+' ('+etiquetasDados(c)+')" style="background:'+c.fondo+
-      ';border:1px solid '+c.borde+';color:'+((c.key==="f"||c.key==="a")?"#3a382f":"#fffdf5")+'">'+c.letra+'</span></th>';
+    var lider = lideres.indexOf(c.key) !== -1;
+    return '<th><span class="chip display" title="'+c.nombre+' ('+etiquetasDados(c)+')'+
+      (lider ? ", el color con más puntos de la partida" : "")+'" style="background:'+c.fondo+
+      ';border:1px solid '+c.borde+';color:'+((c.key==="f"||c.key==="a")?"#3a382f":"#fffdf5")+
+      (lider ? ';box-shadow:0 0 0 3px #c99a12' : "")+'">'+c.letra+'</span></th>';
   }).join("") + '<th class="igual display">=</th></tr>';
 
   var cuerpo = hoja.rondas.map(function(r,j){
@@ -1008,7 +1354,9 @@ function htmlHoja() {
       (j+1) + (r.confirmada ? '<span class="ok" aria-hidden="true">✓</span>' : "") + '</button></th>' +
       COLORES.map(function(c){
         var v = pr[c.key];
-        return '<td class="'+(v===null?"vacio":v<0?"neg":"")+'">' + (v===null?"·":fmt(v)) +
+        var clases = (v===null?"vacio":v<0?"neg":"") +
+          (lideres.indexOf(c.key) !== -1 ? " lider-col" : "");
+        return '<td class="'+clases+'">' + (v===null?"·":fmt(v)) +
           (c.key==="c" && r.jaspeado && v!==null ? '<span class="mini-x2">×2</span>' : "") + '</td>';
       }).join("") +
       '<td class="suma display'+(t===null?" vacio":t<0?" neg":"")+'">'+(t===null?"—":fmt(t))+'</td></tr>';
@@ -1022,7 +1370,8 @@ function htmlHoja() {
     '<p class="tabla-nota">Cada casilla son los puntos ya calculados de ese color. Toca una ronda para editarla.</p>' +
     '<div class="total-fila"><div><p class="lab">'+(terminada?"Total final":"Total acumulado")+'</p>' +
     '<p class="sub">'+(terminada ? "Las 10 rondas confirmadas. 🐼" : jugadas+" de 10 rondas con puntos")+'</p></div>' +
-    '<p class="total-num display tnum'+(acumulado<0?" neg":"")+'">'+fmt(acumulado)+'</p></div></section>';
+    '<p class="total-num display tnum'+(acumulado<0?" neg":"")+'">'+fmt(acumulado)+'</p></div>' +
+    (terminada ? htmlEstadisticas() : "") + '</section>';
 }
 
 function htmlTeclado() {
@@ -1071,12 +1420,78 @@ function htmlTeclado() {
       digito("4")+digito("5")+digito("6")+
       tecla("+","+","op","Más, otro dado",esConteo)+
       digito("7")+digito("8")+digito("9")+
-      tecla("−","-","op","Menos, dado que resta",esConteo)+
+      tecla("−","-","op",campo==="d" ? "Menos, dado que resta" : "Menos, solo en los rojos",campo!=="d")+
       tecla("C","limpiar","suave c","Vaciar el campo")+
       digito("0")+
       '<button type="button" class="siguiente display" data-accion="siguiente">' +
         (campo==="g" ? "Listo ✓" : "Siguiente →") + '</button>' +
     '</div></div></div>';
+}
+
+/* La barra en vivo, mientras se introduce la puntuación: solo los dados
+   jugados, cada uno en miniatura con su cara («5+3» en azules son dos
+   dados azules con un 5 y un 3). Los colores sin dados no aparecen, y
+   los totales —ronda, amarillos y partida— quedan para el resumen
+   amplio que se muestra al completarse la ronda o al confirmar. */
+function htmlBarra() {
+  var r = rondaActual();
+  var jugados = COLORES.filter(function(c){ return conteoDados(r, c) > 0; });
+  return '<section class="barra-resumen" aria-label="Dados jugados en la ronda '+(hoja.rondaActual+1)+': ' +
+    jugados.map(function(c){ return etiquetaDados(c, conteoDados(r, c)); }).join(", ") + '">' +
+    '<div class="dock-wrap barra-fila">' +
+    '<div class="barra-dados">' +
+      jugados.map(function(c){ return miniDados(r, c, true); }).join("") +
+    '</div></div></section>';
+}
+
+/* El resumen amplio que reemplaza a la barra al confirmar: por color, los
+   dados apuntados con sus valores y sus puntos; el total de la ronda y
+   el de la partida; y Editar, que vuelve a la entrada con todo intacto. */
+function htmlResumen(total, acumulado) {
+  var i = hoja.rondaActual, r = rondaActual(), p = puntos(r);
+  var amarillos = p.a === null ? 0 : p.a;
+  var totalRondaResumen = total === null ? 0 : total;
+
+  var filas = COLORES.map(function(color){
+    var cantidad = conteoDados(r, color);
+    var expresion = r[color.key];
+    var pts = p[color.key];
+    var valores;
+    if (!expresion && cantidad === 0) valores = "Sin dados";
+    else if (!expresion) valores = cantidad+" dados, sin valores";
+    else {
+      valores = bonita(expresion);
+      if (color.key === "c" && r.jaspeado) valores += " · jaspeado ×2";
+      if (color.key === "d") {
+        var n = num(r.rojos);
+        if (n !== null) valores += " · ×"+n+(n===1?" dado":" dados");
+        else if (p.dPendiente) valores += " · falta el nº de dados";
+      }
+    }
+    return '<li'+(cantidad===0 && pts===null ? ' class="vacio"' : "")+'>' +
+      '<span class="resumen-dados">'+miniDados(r, color)+'</span>' +
+      '<span class="resumen-info"><span class="resumen-nombre">'+color.letra+" · "+color.nombre+'</span>' +
+      '<span class="resumen-valores tnum" title="'+esc(valores)+'">'+esc(valores)+'</span></span>' +
+      '<span class="resumen-pts display tnum'+(pts!==null && pts<0 ? " neg" : "")+'">' +
+      (pts===null ? "—" : fmt(pts)) + '</span></li>';
+  }).join("");
+
+  return '<section class="resumen-ronda" aria-label="Resumen de la ronda '+(i+1)+' confirmada">' +
+    '<div class="dock-wrap">' +
+    '<div class="resumen-cab"><h2 class="display">Resumen ronda '+(i+1)+' <span class="ok" aria-hidden="true">✓</span></h2>' +
+    '<span class="resumen-amarillos">' + dadoMini(colorDe("a"), false) +
+    'Amarillos <b class="display tnum'+(amarillos<0?" neg":"")+'">'+fmt(amarillos)+'</b></span></div>' +
+    '<ul class="resumen-colores">'+filas+'</ul>' +
+    '<div class="resumen-totales">' +
+      '<div><span>Total ronda</span><b class="display tnum'+(totalRondaResumen<0?" neg":"")+'">'+fmt(totalRondaResumen)+'</b></div>' +
+      '<div class="partida"><span>Total partida</span><b class="display tnum'+(acumulado<0?" neg":"")+'">'+fmt(acumulado)+'</b></div>' +
+    '</div>' +
+    '<div class="resumen-botones">' +
+      '<button type="button" class="btn-editar display" data-accion="editar-resumen" ' +
+      'aria-label="Editar la ronda '+(i+1)+', volver a introducir la puntuación">✎ Editar</button>' +
+      '<button type="button" class="btn-seguir display" data-accion="seguir-resumen">' +
+      (i<9 ? "Ronda "+(i+2)+" →" : "Ver hoja completa →") + '</button>' +
+    '</div></div></section>';
 }
 
 function htmlReglas() {
@@ -1214,6 +1629,13 @@ function render() {
   /* Cada cambio de la hoja (un dado, el jaspeado, confirmar, saltar de
      ronda) pasa por aquí, así que guardar al pintar lo cubre todo. */
   guardarPartida();
+  /* Cualquier repintado cancela el salto pendiente al resumen: quien lo
+     quiera lo reprograma tras pintar (una tecla, el jaspeado), así no
+     salta mientras se está haciendo otra cosa. La supresión de quien
+     está editando una ronda completa no se toca aquí: dura hasta que
+     confirma a mano o cambia de ronda o de vista, aunque al corregir
+     borre un color entero y lo vuelva a escribir. */
+  cancelarResumenAutomatico();
   var i = hoja.rondaActual;
   var totales = hoja.rondas.map(totalRonda);
   var acumulado = totales.reduce(function(s,t){ return s+(t||0); },0);
@@ -1242,8 +1664,17 @@ function render() {
       : '<button type="button" class="enlace" data-accion="nueva">Empezar partida nueva</button>') +
     '</div>';
 
-  /* Abajo, acoplado en el flujo y sin tapar la hoja: el teclado de dados
-     cuando hay un campo abierto, y siempre Atrás / Confirmar. */
+  /* La barra aparece en cuanto hay un dado apuntado en la ronda; al
+     aparecer empuja el dock hacia arriba, así que el campo abierto se
+     trae a la vista para que no quede tapado por ella. */
+  var barraAhora = vista === "ronda" && !resumen && hayDados(rondaActual());
+  if (barraAhora && !barraVisible && campo) llevarCampoALaVista = true;
+  barraVisible = barraAhora;
+
+  /* Abajo, acoplado en el flujo y sin tapar la hoja: la barra de dados
+     jugados encima del teclado cuando hay un campo abierto, y siempre
+     Atrás / Confirmar. Al completarse la ronda (o al confirmar), el
+     resumen amplio reemplaza a la barra, al teclado y a esos botones. */
   elDock.innerHTML = vista !== "ronda" ?
     '<div class="dock-wrap dock-exportar">' +
       '<button type="button" class="btn-exportar display" data-accion="exportar"'+(exportando?" disabled":"")+' aria-label="Exportar imagen del resumen para compartir en WhatsApp o Telegram">' +
@@ -1259,12 +1690,13 @@ function render() {
           'data-accion="ver-detalles" aria-label="Ver los detalles del error y de este navegador">Ver detalles</button></div>'
         : "") +
       '</div>' :
+    resumen ? htmlResumen(total, acumulado) :
+    (barraAhora ? htmlBarra() : "") +
     (campo ? htmlTeclado() : "") +
     '<div class="dock-wrap dock-botones'+(campo?" con-teclado":"")+'">' +
       '<button type="button" class="btn-atras display" data-accion="atras" aria-label="Ronda anterior"'+(i===0?" disabled":"")+'>← Atrás</button>' +
       '<button type="button" class="btn-confirmar display" data-accion="confirmar">' +
-        (i<9 ? "Confirmar ronda "+(i+1)+(total!==null?" · "+fmt(total):"")+" →"
-             : "Confirmar y ver el total"+(total!==null?" · "+fmt(total):"")) +
+        "Confirmar ronda "+(i+1)+(total!==null?" · "+fmt(total):"") +
       '</button></div>';
 
   elModal.innerHTML = (imagenLista ? htmlImagen() : htmlReglas()) + htmlDetalles();
@@ -1361,6 +1793,9 @@ function dibujarResumen() {
   var acumulado = totales.reduce(function(s,t){ return s+(t||0); },0);
   var jugadas = totales.filter(function(t){ return t!==null; }).length;
   var terminada = hoja.rondas.every(function(r){ return r.confirmada; });
+  /* El color con más puntos de la partida va resaltado en la tabla y,
+     con la partida terminada, también en las estadísticas de la imagen */
+  var est = estadisticasColores();
   var nombre = hoja.nombre.trim();
   var tinta = "#26241d", suave = "#6e675a", linea = "#d8cdb2",
       rojo = "#ab3325", vacio = "#cdbf9c", verde = "#2e5a3c";
@@ -1392,26 +1827,31 @@ function dibujarResumen() {
   var izq = 104, der = W-104;
   ctx.textBaseline = "middle";
 
-  /* Cabecera: panda, juego en pequeño y el nombre en grande */
-  pandaEnCanvas(ctx, 162, 142, 2.5);
+  /* Cabecera: panda, juego en pequeño y el nombre en grande. Con la
+     partida terminada todo se compacta un poco para que las estadísticas
+     quepan en el mismo PNG de 1080×1300. */
+  pandaEnCanvas(ctx, 162, terminada ? 128 : 142, terminada ? 2.2 : 2.5);
   ctx.textAlign = "left";
   ctx.fillStyle = verde;
   ctx.font = fuente(700, 25);
   try { ctx.letterSpacing = "4px"; } catch (e) {}
-  ctx.fillText("PANDA ROYALE", 238, 104);
+  ctx.fillText("PANDA ROYALE", 238, terminada ? 92 : 104);
   try { ctx.letterSpacing = "0px"; } catch (e) {}
   ctx.fillStyle = tinta;
   var titular = nombre || "Mi hoja de puntuación";
-  ajustarFuente(ctx, titular, 800, 70, der-238);
-  ctx.fillText(titular, 236, 164);
+  ajustarFuente(ctx, titular, 800, terminada ? 64 : 70, der-238);
+  ctx.fillText(titular, 236, terminada ? 148 : 164);
 
   ctx.strokeStyle = "rgba(38,36,29,.75)"; ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.moveTo(izq,226); ctx.lineTo(der,226); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(izq, terminada ? 196 : 226); ctx.lineTo(der, terminada ? 196 : 226);
+  ctx.stroke();
 
   /* Tabla: ronda · A–G con su color · total de la ronda · acumulado */
   var colRonda = 142, colColor = [], colTotal = 802, colAcum = 918;
   for (var c = 0; c < 7; c++) colColor.push(228 + c*79);
-  var cabY = 282, filaAlto = 72, filasY = 330;
+  var cabY = terminada ? 240 : 282, filaAlto = terminada ? 60 : 72,
+      filasY = terminada ? 282 : 330;
 
   ctx.textAlign = "center";
   ctx.fillStyle = suave; ctx.font = fuente(700, 20);
@@ -1420,17 +1860,37 @@ function dibujarResumen() {
   ctx.fillText("TOTAL", colTotal, cabY);
   ctx.fillText("ACUM.", colAcum, cabY);
   try { ctx.letterSpacing = "0px"; } catch (e) {}
+  var chipTam = terminada ? 48 : 52;
   COLORES.forEach(function(color, j){
-    rectRedondeado(ctx, colColor[j]-26, cabY-26, 52, 52, 14);
+    var lider = est.lideres.indexOf(color.key) !== -1;
+    rectRedondeado(ctx, colColor[j]-chipTam/2, cabY-chipTam/2, chipTam, chipTam, 14);
     ctx.fillStyle = color.fondo; ctx.fill();
-    ctx.strokeStyle = color.borde; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.strokeStyle = lider ? "#c99a12" : color.borde;
+    ctx.lineWidth = lider ? 5 : 2.5; ctx.stroke();
     ctx.fillStyle = (color.key==="f" || color.key==="a") ? "#3a382f" : "#fffdf5";
-    ctx.font = fuente(800, 28);
+    ctx.font = fuente(800, terminada ? 26 : 28);
     ctx.fillText(color.letra, colColor[j], cabY+1);
+    if (lider) {
+      /* Estrella en la esquina: es el color con más puntos */
+      ctx.beginPath();
+      ctx.arc(colColor[j]+chipTam/2-2, cabY-chipTam/2+2, 14, 0, Math.PI*2);
+      ctx.fillStyle = "#f2c230"; ctx.fill();
+      ctx.strokeStyle = "#8a6508"; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.fillStyle = "#5a4300"; ctx.font = fuente(800, 17);
+      ctx.fillText("★", colColor[j]+chipTam/2-2, cabY-chipTam/2+3);
+    }
   });
 
   var mejor = -1;
   totales.forEach(function(t,j){ if (t!==null && (mejor<0 || t>totales[mejor])) mejor=j; });
+
+  /* Banda dorada tras la columna del color con más puntos */
+  COLORES.forEach(function(color, j){
+    if (est.lideres.indexOf(color.key) === -1) return;
+    rectRedondeado(ctx, colColor[j]-34, filasY, 68, 10*filaAlto, 12);
+    ctx.fillStyle = "rgba(242,194,48,.38)"; ctx.fill();
+    ctx.strokeStyle = "rgba(201,154,18,.65)"; ctx.lineWidth = 2; ctx.stroke();
+  });
 
   var corriendo = 0, hayCorriendo = false;
   hoja.rondas.forEach(function(r, j){
@@ -1449,10 +1909,10 @@ function dibujarResumen() {
 
     ctx.textAlign = "center";
     ctx.fillStyle = t===null ? suave : tinta;
-    ctx.font = fuente(800, 34);
+    ctx.font = fuente(800, terminada ? 30 : 34);
     ctx.fillText(String(j+1), r.confirmada ? colRonda-12 : colRonda, centro);
     if (r.confirmada) {
-      ctx.fillStyle = verde; ctx.font = fuente(800, 24);
+      ctx.fillStyle = verde; ctx.font = fuente(800, terminada ? 22 : 24);
       ctx.fillText("✓", colRonda+24, centro);
     }
 
@@ -1464,13 +1924,13 @@ function dibujarResumen() {
         return;
       }
       ctx.fillStyle = v<0 ? rojo : tinta;
-      ctx.font = fuente(700, 33);
+      ctx.font = fuente(700, terminada ? 30 : 33);
       var texto = fmt(v);
       var jaspeado = color.key==="c" && r.jaspeado;
       var ancho = ctx.measureText(texto).width;
       ctx.fillText(texto, jaspeado ? colColor[k]-10 : colColor[k], centro);
       if (jaspeado) {
-        ctx.fillStyle = "#2c5f92"; ctx.font = fuente(800, 20);
+        ctx.fillStyle = "#2c5f92"; ctx.font = fuente(800, terminada ? 18 : 20);
         ctx.textAlign = "left";
         ctx.fillText("×2", colColor[k]-10 + ancho/2 + 3, centro-14);
         ctx.textAlign = "center";
@@ -1481,24 +1941,87 @@ function dibujarResumen() {
     ctx.beginPath(); ctx.moveTo(758, y+10); ctx.lineTo(758, y+filaAlto-10); ctx.stroke();
 
     ctx.fillStyle = t===null ? vacio : t<0 ? rojo : tinta;
-    ctx.font = fuente(800, 38);
+    ctx.font = fuente(800, terminada ? 34 : 38);
     ctx.fillText(t===null ? "—" : fmt(t), colTotal, centro);
     ctx.fillStyle = (t===null || !hayCorriendo) ? vacio : corriendo<0 ? rojo : suave;
-    ctx.font = fuente(700, 32);
+    ctx.font = fuente(700, terminada ? 28 : 32);
     ctx.fillText(t===null ? "·" : fmt(corriendo), colAcum, centro);
   });
   var finTabla = filasY + 10*filaAlto;
   ctx.strokeStyle = linea; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.moveTo(izq,finTabla); ctx.lineTo(der,finTabla); ctx.stroke();
 
+  /* Estadísticas de fin de partida en la imagen: puntos de cada color,
+     de mayor a menor en dos columnas, con el de más puntos destacado
+     igual que en su columna de la tabla. */
+  if (terminada) {
+    ctx.textAlign = "left";
+    ctx.fillStyle = suave; ctx.font = fuente(700, 23);
+    try { ctx.letterSpacing = "3px"; } catch (e) {}
+    ctx.fillText("ESTADÍSTICAS", izq, finTabla+38);
+    try { ctx.letterSpacing = "0px"; } catch (e) {}
+    ctx.textAlign = "right";
+    ctx.font = fuente(600, 23);
+    ctx.fillText("Puntos por color · de mayor a menor", der, finTabla+38);
+
+    est.ordenadas.forEach(function(s, idx){
+      var color = s.color, lider = est.lideres.indexOf(color.key) !== -1;
+      var columna = idx < 4 ? 0 : 1, fila = idx < 4 ? idx : idx - 4;
+      var x = columna ? 568 : izq, y = finTabla + 60 + fila*40, w = 408, h = 36;
+      rectRedondeado(ctx, x, y, w, h, 10);
+      ctx.fillStyle = "rgba(90,78,50,.07)"; ctx.fill();
+      var anchoBarra = est.max > 0
+        ? Math.max(0, Math.min(w, w * s.puntos / est.max)) : 0;
+      if (anchoBarra > 0) {
+        ctx.save();
+        rectRedondeado(ctx, x, y, w, h, 10); ctx.clip();
+        ctx.globalAlpha = lider ? .55 : .28;
+        ctx.fillStyle = lider ? "#f2c230" : color.fondo;
+        ctx.fillRect(x, y, anchoBarra, h);
+        ctx.restore();
+      }
+      if (lider) {
+        rectRedondeado(ctx, x, y, w, h, 10);
+        ctx.strokeStyle = "#c99a12"; ctx.lineWidth = 3; ctx.stroke();
+      }
+      ctx.textAlign = "center";
+      ctx.fillStyle = lider ? "#7a5c00" : suave; ctx.font = fuente(800, 22);
+      ctx.fillText(String(idx+1), x+18, y+h/2+1);
+      rectRedondeado(ctx, x+34, y+4, 28, 28, 8);
+      ctx.fillStyle = color.fondo; ctx.fill();
+      ctx.strokeStyle = color.borde; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = (color.key==="f" || color.key==="a") ? "#3a382f" : "#fffdf5";
+      ctx.font = fuente(800, 18);
+      ctx.fillText(color.letra, x+48, y+h/2+1);
+      ctx.textAlign = "left";
+      ctx.fillStyle = tinta; ctx.font = fuente(700, 25);
+      ctx.fillText(color.nombre, x+72, y+h/2+1);
+      if (lider) {
+        var anchoNombre = ctx.measureText(color.nombre).width;
+        var badgeX = x + 72 + anchoNombre + 10;
+        rectRedondeado(ctx, badgeX, y+6, 112, 24, 12);
+        ctx.fillStyle = tinta; ctx.fill();
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#f2c230"; ctx.font = fuente(800, 17);
+        ctx.fillText("★ Más puntos", badgeX+56, y+h/2+1);
+      }
+      ctx.textAlign = "right";
+      ctx.fillStyle = s.puntos < 0 ? rojo : tinta; ctx.font = fuente(800, 27);
+      ctx.fillText(fmt(s.puntos), x+w-14, y+h/2+1);
+    });
+  }
+
   /* Total grande y la letra pequeña que cuenta la partida */
-  var totalY = finTabla + 96;
+  var totalY = terminada ? 1172 : finTabla + 96;
   ctx.strokeStyle = "rgba(38,36,29,.75)"; ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.moveTo(izq,finTabla+34); ctx.lineTo(der,finTabla+34); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(izq, terminada ? 1120 : finTabla+34);
+  ctx.lineTo(der, terminada ? 1120 : finTabla+34);
+  ctx.stroke();
   ctx.textAlign = "left";
   ctx.fillStyle = suave; ctx.font = fuente(700, 23);
   try { ctx.letterSpacing = "3px"; } catch (e) {}
-  ctx.fillText(terminada ? "TOTAL FINAL" : "TOTAL ACUMULADO", izq, totalY-38);
+  ctx.fillText(terminada ? "TOTAL FINAL" : "TOTAL ACUMULADO", izq, totalY-(terminada?30:38));
   try { ctx.letterSpacing = "0px"; } catch (e) {}
   ctx.font = fuente(600, 27); ctx.fillStyle = suave;
   var sub = terminada ? "Las 10 rondas confirmadas"
@@ -1506,21 +2029,21 @@ function dibujarResumen() {
   if (mejor >= 0 && jugadas > 1)
     sub += " · Mejor ronda, la "+(mejor+1)+" con "+fmt(totales[mejor]);
   ajustarFuente(ctx, sub, 600, 27, 560);
-  ctx.fillText(sub, izq, totalY+8);
+  ctx.fillText(sub, izq, totalY+(terminada?20:8));
 
   ctx.textAlign = "right";
   ctx.fillStyle = acumulado<0 ? rojo : tinta;
-  ctx.font = fuente(800, 104);
+  ctx.font = fuente(800, terminada ? 76 : 104);
   ctx.fillText(fmt(acumulado), der, totalY-6);
   ctx.fillStyle = suave; ctx.font = fuente(700, 23);
   try { ctx.letterSpacing = "3px"; } catch (e) {}
-  ctx.fillText("PUNTOS", der, totalY+66);
+  ctx.fillText("PUNTOS", der, totalY+(terminada?50:66));
   try { ctx.letterSpacing = "0px"; } catch (e) {}
 
   ctx.textAlign = "left";
   ctx.fillStyle = suave; ctx.font = fuente(600, 24);
   ctx.fillText(new Date().toLocaleDateString("es-ES",
-    { day:"numeric", month:"long", year:"numeric" }), izq, totalY+66);
+    { day:"numeric", month:"long", year:"numeric" }), izq, totalY+(terminada?50:66));
   return lienzo;
 }
 
@@ -2025,7 +2548,7 @@ if (document.fonts && document.fonts.load) {
 
 /* ── Interacción ────────────────────────────────────────────────────── */
 document.addEventListener("click", function(e){
-  if (e.target.id === "velo") { verReglas = false; render(); return; }
+  if (e.target.id === "velo") { verReglas = false; render(); mostrarResumenAutomatico(); return; }
   if (e.target.id === "velo-imagen") { cerrarImagen(); return; }
   if (e.target.id === "velo-detalles") { verDetalles = false; render(); return; }
 
@@ -2034,6 +2557,8 @@ document.addEventListener("click", function(e){
     recogerCursor();
     editarCampo(teclaEl.getAttribute("data-tecla"));
     render();
+    /* Si esa tecla ha completado la ronda, el resumen salta solo */
+    programarResumenAutomatico();
     return;
   }
 
@@ -2047,6 +2572,9 @@ document.addEventListener("click", function(e){
       var posNombre = marcado ? e.target.selectionStart
                               : indiceDesdeToque(e.target, e.clientX);
       var finNombre = marcado ? e.target.selectionEnd : posNombre;
+      /* Irse al nombre con la ronda completa es dejar la entrada: que el
+         resumen no salte mientras se escribe el nombre */
+      if (rondaCompleta(rondaActual())) resumenSuprimido = true;
       campo = null; cursorCampo = null; cursorFinCampo = null; render();
       var n = document.getElementById("nombre");
       if (n) { n.focus();
@@ -2055,6 +2583,11 @@ document.addEventListener("click", function(e){
     }
     var campoEl = e.target.closest("[data-campo]");
     if (campoEl) {
+      /* Tocar un campo de una ronda completa es ir a editarla */
+      if (rondaCompleta(rondaActual())) {
+        resumenSuprimido = true;
+        cancelarResumenAutomatico();
+      }
       var c = campoEl.getAttribute("data-campo");
       if (campoEl.selectionStart !== campoEl.selectionEnd) {
         /* Arrastraste o doble toque: el trozo marcado se queda marcado */
@@ -2074,7 +2607,7 @@ document.addEventListener("click", function(e){
     return;
   }
   var accion = el.getAttribute("data-accion");
-  if (accion==="vista") { campo=null; exportEstado=""; exportBien=false; vista=el.getAttribute("data-v"); render(); irArriba(); }
+  if (accion==="vista") { campo=null; resumen=false; campoAntesResumen=null; resumenSuprimido=false; exportEstado=""; exportBien=false; vista=el.getAttribute("data-v"); render(); irArriba(); mostrarResumenAutomatico(); }
   else if (accion==="exportar") exportarImagen();
   else if (accion==="compartir-imagen") compartirImagen();
   /* Sin preventDefault: la descarga la hace el propio enlace */
@@ -2086,20 +2619,37 @@ document.addEventListener("click", function(e){
   else if (accion==="cerrar-detalles") { verDetalles=false; render(); }
   else if (accion==="copiar-detalles") copiarDetalles();
   else if (accion==="reglas") { campo=null; verReglas=true; render(); }
-  else if (accion==="cerrar-reglas") { verReglas=false; render(); }
+  else if (accion==="cerrar-reglas") { verReglas=false; render(); mostrarResumenAutomatico(); }
   else if (accion==="ir") irA(Number(el.getAttribute("data-j")));
   else if (accion==="atras") irA(hoja.rondaActual-1);
   else if (accion==="confirmar") confirmar();
+  else if (accion==="editar-resumen") editarResumen();
+  else if (accion==="seguir-resumen") seguirResumen();
   else if (accion==="siguiente") siguienteCampo();
-  else if (accion==="cerrar-teclado") { campo=null; render(); }
-  else if (accion==="jaspeado") { recogerCursor(); var r=rondaActual(); r.jaspeado=!r.jaspeado; render(); }
+  else if (accion==="cerrar-teclado") {
+    /* Cerrar el teclado con la ronda completa muestra el resumen */
+    if (!resumenSuprimido && rondaCompleta(rondaActual())) mostrarResumenAutomatico();
+    else { campo=null; render(); }
+  }
+  else if (accion==="jaspeado") {
+    recogerCursor();
+    /* Marcar el jaspeado desde el resumen vuelve a él con los puntos
+       nuevos; editando una ronda completa, no salta */
+    var estabaEnResumen = resumen;
+    if (resumen) resumenSuprimido=false;
+    resumen=false; campoAntesResumen=null;
+    var r=rondaActual(); r.jaspeado=!r.jaspeado; render();
+    if (estabaEnResumen) mostrarResumenAutomatico();
+    else programarResumenAutomatico();
+  }
   else if (accion==="nueva") { confirmandoNueva=true; render(); }
   else if (accion==="nueva-no") { confirmandoNueva=false; render(); }
   else if (accion==="nueva-si") {
     /* Partida nueva limpia también lo guardado: al recargar no resucita
        la anterior. El render guarda ya solo la hoja en blanco, con el
        nombre que se conserva como hasta ahora. */
-    campo=null; borrarGuardado(); hoja=hojaNueva(hoja.nombre);
+    campo=null; resumen=false; campoAntesResumen=null; resumenSuprimido=false;
+    borrarGuardado(); hoja=hojaNueva(hoja.nombre);
     confirmandoNueva=false; vista="ronda";
     render(); irArriba();
   }
@@ -2173,27 +2723,34 @@ document.addEventListener("visibilitychange", function(){
 document.addEventListener("keydown", function(e){
   if (e.key === "Escape" && verDetalles) { verDetalles=false; render(); return; }
   if (e.key === "Escape" && imagenLista) { cerrarImagen(); return; }
-  if (e.key === "Escape" && verReglas) { verReglas=false; render(); return; }
+  if (e.key === "Escape" && verReglas) { verReglas=false; render(); mostrarResumenAutomatico(); return; }
   var c = e.target.getAttribute && e.target.getAttribute("data-campo");
   if (!c) return;
   if (e.key==="Enter") { e.preventDefault(); siguienteCampo(); }
-  else if (e.key==="Escape") { campo=null; render(); }
+  else if (e.key==="Escape") {
+    if (!resumenSuprimido && rondaCompleta(rondaActual())) mostrarResumenAutomatico();
+    else { campo=null; render(); }
+  }
   else if (e.key==="Backspace" || e.key==="Delete") {
     e.preventDefault();
     cursorCampo = typeof e.target.selectionStart === "number" ? e.target.selectionStart : null;
     cursorFinCampo = typeof e.target.selectionEnd === "number" ? e.target.selectionEnd : null;
     editarCampo(e.key==="Delete" ? "borrar-adelante" : "borrar");
     render();
+    programarResumenAutomatico();
   } else if (/^[0-9+\-]$/.test(e.key)) {
     e.preventDefault();
     cursorCampo = typeof e.target.selectionStart === "number" ? e.target.selectionStart : null;
     cursorFinCampo = typeof e.target.selectionEnd === "number" ? e.target.selectionEnd : null;
     editarCampo(e.key);
     render();
+    programarResumenAutomatico();
   }
 });
 
 render();
+/* Al volver a una partida guardada con la ronda completa, su resumen */
+mostrarResumenAutomatico();
 </script>
 </body>
 </html>
